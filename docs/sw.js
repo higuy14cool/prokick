@@ -1,11 +1,13 @@
 // ProKick offline cache. Bump CACHE when index.html changes.
-const CACHE = 'prokick-v91';
+const CACHE = 'prokick-v92';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './vendor/three.min.js',
   './audio/crowd-cheer.mp3',
+  './audio/crowd-ambience.mp3',
+  './audio/stadium-roar.mp3',
   './icons/icon-192.png',
   './icons/icon-256.png',
   './icons/favicon-32.png',

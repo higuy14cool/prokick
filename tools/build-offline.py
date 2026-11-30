@@ -11,6 +11,8 @@ MASTER = os.path.join(ROOT, "ProKick_League_Selection_Updated (1).html")
 OUT = os.path.join(ROOT, "prokick-offline.html")
 THREE = os.path.join(ROOT, "prokick-app", "vendor", "three.min.js")
 CHEER = os.path.join(ROOT, "prokick-app", "audio", "crowd-cheer.mp3")
+AMBIENCE = os.path.join(ROOT, "prokick-app", "audio", "crowd-ambience.mp3")
+ROAR = os.path.join(ROOT, "prokick-app", "audio", "stadium-roar.mp3")
 
 CDN_TAG = '<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>'
 CHEER_URL = ("https://raw.githubusercontent.com/opstiger/aiba-percent-battle/main/"
@@ -26,11 +28,24 @@ def main():
     assert html.count(CDN_TAG) == 1, "three.js script tag not found"
     html = html.replace(CDN_TAG, "<script>\n" + three + "\n</script>")
 
-    embed = ("<script>window.PK_CHEER_SRC='data:audio/mpeg;base64,%s';</script>\n" % cheer)
+    ambience = base64.b64encode(open(AMBIENCE, "rb").read()).decode("ascii")
+    roar = base64.b64encode(open(ROAR, "rb").read()).decode("ascii")
+
+    embed = (
+        "<script>window.PK_CHEER_SRC='data:audio/mpeg;base64,%s';"
+        "window.PK_AMBIENCE_SRC='data:audio/mpeg;base64,%s';"
+        "window.PK_ROAR_SRC='data:audio/mpeg;base64,%s';</script>\n"
+        % (cheer, ambience, roar)
+    )
     html = html.replace("</head>", embed + "</head>", 1)
 
     assert html.count("'" + CHEER_URL + "'") == 1, "cheer url not found"
     html = html.replace("'" + CHEER_URL + "'", "window.PK_CHEER_SRC")
+    amb = html.count("'audio/crowd-ambience.mp3'")
+    roar = html.count("'audio/stadium-roar.mp3'")
+    assert amb == 1 and roar == 1, (amb, roar)
+    html = html.replace("'audio/crowd-ambience.mp3'", "window.PK_AMBIENCE_SRC")
+    html = html.replace("'audio/stadium-roar.mp3'", "window.PK_ROAR_SRC")
     assert html.count("'" + REPLAY_URL + "'") == 1, "replay url not found"
     html = html.replace("'" + REPLAY_URL + "'", "window.PK_CHEER_SRC")
 
