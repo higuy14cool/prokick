@@ -326,7 +326,35 @@ function buildStadiumStructures(hx,hz){
   glow.position.set(x,34.4,z);glow.scale.set(26,17,1);scene.add(glow);
  }
 }
-let goalCheerAudio=null;function playStadiumCheer(){try{if(document.body.dataset.gameType==='penalties')return;if(!goalCheerAudio){goalCheerAudio=new Audio('audio/crowd-cheer.mp3');goalCheerAudio.preload='auto';}goalCheerAudio.pause();goalCheerAudio.currentTime=0;goalCheerAudio.volume=1;const p=goalCheerAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}function fadeStopStadiumCheer(progress){if(!goalCheerAudio)return;if(progress>=1){goalCheerAudio.pause();goalCheerAudio.currentTime=0;goalCheerAudio.volume=0;return;}goalCheerAudio.volume=1*Math.max(0,1-progress);}
+/* Match audio. Goal = a big stadium roar; in between = a looping crowd bed at low volume.
+   Local files take priority, so the app works offline: audio/stadium-roar.mp3 and
+   audio/crowd-ambience.mp3 (the two downloaded sound effects). */
+const pkGoalSources=['audio/stadium-roar.mp3','audio/goal-roar.mp3','audio/crowd-cheer.mp3'];
+let pkGoalSourceIndex=0,goalCheerAudio=null;
+const pkAmbience={el:null,tried:0,sources:['audio/crowd-ambience.mp3','audio/crowd-cheering-rhythmic.mp3']};
+function pkAmbienceNext(){
+ if(pkAmbience.el||pkAmbience.tried>=pkAmbience.sources.length)return;
+ const a=new Audio();a.preload='auto';a.src=pkAmbience.sources[pkAmbience.tried++];a.loop=true;a.volume=0;a.load();
+ a.addEventListener('error',()=>{if(pkAmbience.el===a){pkAmbience.el=null;pkAmbienceNext();}},{once:true});
+ pkAmbience.el=a;
+}
+function pkAmbienceTick(){
+ const live=document.body.classList.contains('pk-match')&&running&&!matchEnded;
+ if(live)pkAmbienceNext();
+ const el=pkAmbience.el;
+ if(!el)return;
+ // The goal roar takes over; the bed drops away underneath it and comes back after.
+ const target=live?(goalSequence?0:.24):0;
+ if(target>0&&el.paused){
+  const p=el.play();
+  if(p&&p.catch)p.catch(()=>{if(pkAmbience.el===el){pkAmbience.el=null;pkAmbienceNext();}});
+ }
+ el.volume=Math.max(0,Math.min(1,el.volume+(target-el.volume)*.3));
+ if(target===0&&el.volume<.02&&!el.paused){el.pause();el.volume=0;}
+}
+setInterval(pkAmbienceTick,300);
+function playStadiumCheer(){try{if(document.body.dataset.gameType==='penalties')return;if(!goalCheerAudio){goalCheerAudio=new Audio();goalCheerAudio.preload='auto';goalCheerAudio.src=pkGoalSources[0];goalCheerAudio.addEventListener('error',()=>{if(pkGoalSourceIndex<pkGoalSources.length-1){pkGoalSourceIndex+=1;goalCheerAudio.src=pkGoalSources[pkGoalSourceIndex];const p=goalCheerAudio.play();if(p&&p.catch)p.catch(()=>{});}});}goalCheerAudio.pause();goalCheerAudio.currentTime=0;goalCheerAudio.volume=1;const p=goalCheerAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}function fadeStopStadiumCheer(progress){if(!goalCheerAudio)return;if(progress>=1){goalCheerAudio.pause();goalCheerAudio.currentTime=0;goalCheerAudio.volume=0;return;}goalCheerAudio.volume=1*Math.max(0,1-progress);}
+window.pkPlayGoalSound=playStadiumCheer;window.pkAudioInfo=()=>({goalSrc:goalCheerAudio?goalCheerAudio.src:null,ambienceSrc:pkAmbience.el?pkAmbience.el.src:null,ambienceVolume:pkAmbience.el?+pkAmbience.el.volume.toFixed(2):null,ambiencePlaying:pkAmbience.el?!pkAmbience.el.paused:null,goalPlaying:goalCheerAudio?!goalCheerAudio.paused:null});
 
 function pkSkyTexture(){const c=document.createElement('canvas');c.width=32;c.height=256;const g=c.getContext('2d');const grd=g.createLinearGradient(0,0,0,256);grd.addColorStop(0,'#598cb9');grd.addColorStop(.42,'#93b8d3');grd.addColorStop(.74,'#c8dae4');grd.addColorStop(1,'#e9eff1');g.fillStyle=grd;g.fillRect(0,0,32,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 function pkGlowTexture(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const grd=g.createRadialGradient(64,64,0,64,64,64);grd.addColorStop(0,'rgba(255,255,255,1)');grd.addColorStop(.32,'rgba(228,242,255,.5)');grd.addColorStop(1,'rgba(228,242,255,0)');g.fillStyle=grd;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
@@ -4133,7 +4161,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='90';
+  const BUILD='91';
   let chip=null;
   function el(){
     if(chip)return chip;
