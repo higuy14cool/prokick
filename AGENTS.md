@@ -59,3 +59,15 @@ Published at https://higuy14cool.github.io/prokick/ (repo `higuy14cool/prokick`,
 public, Pages source = `master` / `/docs`). To ship a change: edit the master
 file, run `python3 tools/build-app.py`, then `cp -r prokick-app/. docs/` and
 commit + push `docs/` (Pages rebuilds in about 30-60 s).
+
+## Bump checklist
+Ship a build: set `const BUILD='N'` in the master file, bump `CACHE` in
+`prokick-app/sw.js` and `docs/sw.js` to `prokick-vN`, run
+`python3 tools/build-app.py`, `cp prokick-app/index.html docs/index.html`,
+`python3 tools/build-offline.py`, then commit `docs/`, `prokick-app/` and the
+master file together.
+
+## Scene props
+Touchline substitutes live in `pkBuildDugouts(hx,hz,xs)` (three open benches,
+ten seated players, crowd rows behind them dropped); it is rebuilt from
+`reset()` so kit colours follow the chosen teams.
