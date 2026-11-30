@@ -225,7 +225,8 @@ function createStadiumCrowd(hx,hz){
 }
 function updateStadiumCrowd(time,cheering){if(!crowdBodyMesh||!crowdHeadMesh||!crowdArmMesh)return;crowdCheering=cheering;const dummy=new THREE.Object3D();crowdFans.forEach((fan,i)=>{const jump=cheering?Math.abs(Math.sin(time*10+fan.phase))*.32:0;dummy.position.set(fan.x,fan.y+.25+jump,fan.z);dummy.rotation.set(0,0,cheering?Math.sin(time*8+fan.phase)*.1:0);dummy.scale.set(fan.sc,1,fan.sc);dummy.updateMatrix();crowdBodyMesh.setMatrixAt(i,dummy.matrix);dummy.position.set(fan.x,fan.y+.60+jump,fan.z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();crowdHeadMesh.setMatrixAt(i,dummy.matrix);for(let side=-1;side<=1;side+=2){dummy.position.set(fan.x+side*.165*fan.sc,fan.y+.26+jump,fan.z);dummy.rotation.set(0,0,cheering?side*(.75+Math.sin(time*12+fan.phase)*.24):side*.1);dummy.scale.set(fan.sc,1,fan.sc);dummy.updateMatrix();crowdArmMesh.setMatrixAt(i*2+(side===1?1:0),dummy.matrix);}});crowdBodyMesh.instanceMatrix.needsUpdate=true;crowdHeadMesh.instanceMatrix.needsUpdate=true;crowdArmMesh.instanceMatrix.needsUpdate=true;}
 let pkDugoutGroup=null;
-/* Three open benches (home, staff, away) with a few seated players on each. */
+/* Three open benches (home, staff, away) on the near touchline, facing the pitch,
+   with a few seated players on each. */
 function pkBuildDugouts(hx,hz,xs){
  if(!window.THREE||!scene)return;
  if(pkDugoutGroup){scene.remove(pkDugoutGroup);pkDugoutGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});pkDugoutGroup=null;}
@@ -251,7 +252,7 @@ function pkBuildDugouts(hx,hz,xs){
   return s;
  };
  const bench=(x,kit,count,skinFrom)=>{
-  const b=new THREE.Group();b.position.set(x,0,-(hz+2.0));group.add(b);
+  const b=new THREE.Group();b.position.set(x,0,hz+1.35);b.rotation.y=Math.PI;group.add(b);
   box(5.4,.11,.46,seatMat,0,.52,0,b);
   box(5.4,.44,.09,seatMat,0,.76,-.24,b);
   for(const lx of [-2.4,-.8,.8,2.4])box(.1,.5,.4,frameMat,lx,.26,0,b);
@@ -262,11 +263,8 @@ function pkBuildDugouts(hx,hz,xs){
  bench(xs[0],kitMat(home),4,0);
  bench(xs[1],staffMat,2,2);
  bench(xs[2],kitMat(away),4,1);
- // Drop the front rows of stand behind the benches so nobody sits inside a bench.
- if(crowdFans&&crowdFans.length)crowdFans.forEach(f=>{if(f.z<-(hz+1.4)&&f.z>-(hz+4.4)&&xs.some(x=>Math.abs(f.x-x)<3.7))f.y=-80;});
- if(typeof updateStadiumCrowd==='function')updateStadiumCrowd(0,false);
  scene.add(group);pkDugoutGroup=group;
- window.pkDugoutInfo={benches:3,seated:10,meshes:group.children.length};
+ window.pkDugoutInfo={benches:3,seated:10,meshes:group.children.length,side:'near',z:hz+1.35};
 }
 window.pkBuildDugouts=pkBuildDugouts;
 function buildStadiumStructures(hx,hz){
@@ -290,10 +288,9 @@ function buildStadiumStructures(hx,hz){
   addBox3D(17,.9,2*hz+22,side*(xTop-1.1),13.4,0,roofMat);
   addBox3D(.7,10,17,side*(hx+15.6),5,0,conc);
  }
- // Near side stays low so it never blocks the pitch from the broadcast camera.
- addBox3D(2*hx+20,10,.7,0,5,hz+11.3,conc);
+ // The near touchline is left open for the substitute benches.
  for(const side of [-1,1]){
-  for(let i=0;i<10;i++){const w=(2*hx)/10;addBox3D(w-.4,.95,.16,-hx+w*(i+.5),.5,side*(hz+1.06),adMats[i%3]);}
+  if(side<0)for(let i=0;i<10;i++){const w=(2*hx)/10;addBox3D(w-.4,.95,.16,-hx+w*(i+.5),.5,side*(hz+1.06),adMats[i%3]);}
   for(let i=0;i<6;i++){const d=(2*hz)/6;addBox3D(.16,.95,d-.4,side*(hx+1.06),.5,-hz+d*(i+.5),adMats[(i+1)%3]);}
  }
  /* Substitute benches: a few open benches behind the far touchline with seated
@@ -4119,7 +4116,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='89';
+  const BUILD='90';
   let chip=null;
   function el(){
     if(chip)return chip;
