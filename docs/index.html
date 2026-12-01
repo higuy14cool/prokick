@@ -217,7 +217,7 @@ function addPitchRect(x1,z1,x2,z2,material){addLine3D([[x1,.065,z1],[x2,.065,z1]
 function addPitchCircle(cx,cz,radius,material,y=.068){const pts=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2;pts.push([cx+Math.cos(a)*radius,y,cz+Math.sin(a)*radius]);}addLine3D(pts,true,material);}
 function createGoal(side,hx,material){const group=new THREE.Group();group.userData.isFullSizeGoal=true;const gx=side*hx,postZ=4.212,height=2.84,goalDepth=2.4;const netMat=new THREE.MeshBasicMaterial({color:0xf7fdfb,wireframe:true,transparent:true,opacity:.5,side:THREE.DoubleSide});for(const z of [-postZ,postZ]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,height,10),material);post.position.set(gx,height/2,z);post.castShadow=true;group.add(post);}const bar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,postZ*2,10),material);bar.rotation.x=Math.PI/2;bar.position.set(gx,height,0);bar.castShadow=true;group.add(bar);
  const back=new THREE.Mesh(new THREE.PlaneGeometry(goalDepth,postZ*2,10,10),netMat);back.rotation.y=Math.PI/2;back.position.set(side*(hx+goalDepth),height*.55,0);group.add(back);
- const topNet=new THREE.Mesh(new THREE.PlaneGeometry(goalDepth,postZ*2,6,10),netMat);topNet.rotation.x=Math.PI/2;topNet.rotation.z=Math.PI/2;topNet.position.set(side*(hx+goalDepth/2),height,0);group.add(topNet);
+ const topNet=new THREE.Mesh(new THREE.PlaneGeometry(goalDepth,postZ*2,6,10),netMat);topNet.rotation.x=Math.PI/2;topNet.position.set(side*(hx+goalDepth/2),height,0);group.add(topNet);
  for(const z of [-postZ,postZ]){const sideNet=new THREE.Mesh(new THREE.PlaneGeometry(goalDepth,height,5,8),netMat);sideNet.position.set(side*(hx+goalDepth/2),height/2,z);group.add(sideNet);}
  /* Removed the extra rear support rails that appeared as a white pole sticking out of the goal. */
  scene.add(group);return group;}
@@ -4434,7 +4434,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='110';;;
+  const BUILD='111';;;
   let chip=null;
   function el(){
     if(chip)return chip;
