@@ -1146,10 +1146,10 @@ function pkPenaltyProjectedGoalRect(goalX){
  camera.updateMatrixWorld(true);
  const r=canvas.getBoundingClientRect(),half=4.212;
  const corners=[
-  [0.04,H/2-half],[0.04,H/2+half],[2.84,H/2-half],[2.84,H/2+half]
+  [0.04,-half],[0.04,half],[2.84,-half],[2.84,half]
  ];
  const pts=corners.map(([y,z])=>{
-  const v=new THREE.Vector3(worldX(goalX),y,worldZ(z));v.project(camera);
+  const v=new THREE.Vector3(worldX(goalX),y,z);v.project(camera);
   return {x:r.left+(v.x*.5+.5)*r.width,y:r.top+(-v.y*.5+.5)*r.height};
  });
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
@@ -1199,11 +1199,11 @@ function drawPenaltyShootout3D(){
    const dive=fl?Math.max(0,Math.min(1,(t-.08)/.74)):0;
    const keeperX=fl?fl.keeper.x:.5;
    const keeperY=fl?fl.keeper.y:.5;
-   const side=keeperX<.5?-1:1;
+   const side=(keeperX<.5?-1:1)*dir;
    obj.group.position.set(
     worldX(goalPixelX-dir*10),
     fl?Math.sin(dive*Math.PI)*.34+(1-keeperY)*.55*dive:0,
-    worldZ(H/2+(keeperX-.5)*74*dive)
+    worldZ(H/2+(keeperX-.5)*74*dir*dive)
    );
    obj.group.rotation.set(fl?side*.92*dive:0,dir>0?-Math.PI/2:Math.PI/2,fl?side*.12*dive:0);
    if(obj.armL)obj.armL.rotation.z=fl?-.75*dive:0;
@@ -1216,7 +1216,7 @@ function drawPenaltyShootout3D(){
  if(ballMesh){
   if(fl){
    const endX=worldX(goalPixelX+dir*2.8);
-   const endZ=worldZ(H/2+(fl.shot.x-.5)*92);
+   const endZ=worldZ(H/2+(fl.shot.x-.5)*92*dir);
    const endY=.16+(1-fl.shot.y)*2.84;
    const arc=Math.sin(Math.PI*t)*.82;
    ballMesh.position.set(startX+(endX-startX)*ease,.36+(endY-.36)*ease+arc,startZ+(endZ-startZ)*ease);
@@ -4430,7 +4430,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='107';;;
+  const BUILD='108';;;
   let chip=null;
   function el(){
     if(chip)return chip;
