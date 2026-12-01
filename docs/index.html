@@ -1131,10 +1131,12 @@ function pkPenaltyEnterCinema(){
   document.body.appendChild(canvas);
  }
  document.body.classList.add('pk-penalty-live');
+ if(ballMesh)ballMesh.scale.set(.78,.78,.78);
  requestAnimationFrame(()=>{resizeThree();drawPenaltyShootout3D();});
 }
 function pkPenaltyLeaveCinema(){
  document.body.classList.remove('pk-penalty-live');
+ if(ballMesh)ballMesh.scale.set(1,1,1);
  if(pkPenaltyCanvasMarker&&pkPenaltyCanvasMarker.parentNode){
   pkPenaltyCanvasMarker.parentNode.insertBefore(canvas,pkPenaltyCanvasMarker);
   pkPenaltyCanvasMarker.remove();pkPenaltyCanvasMarker=null;
@@ -1175,10 +1177,10 @@ function drawPenaltyShootout3D(){
  const now=performance.now();
  const t=fl?Math.max(0,Math.min(1,(now-fl.start)/fl.duration)):0;
  const ease=1-Math.pow(1-t,2.35);
- const camX=worldX(spotX-dir*47);
- pkSetFov(33);
- camera.position.set(camX,4.45,worldZ(spotY));
- camera.lookAt(worldX(goalPixelX-dir*1.5),1.32,worldZ(spotY));
+ const camX=worldX(spotX-dir*96);
+ pkSetFov(29);
+ camera.position.set(camX,5.0,worldZ(spotY)+dir*2.4);
+ camera.lookAt(worldX(goalPixelX-dir*1.5),1.42,worldZ(spotY));
  camera.updateMatrixWorld(true);
  st.goalRect=pkPenaltyProjectedGoalRect(goalPixelX);
  players.forEach((pl,i)=>{
@@ -4430,7 +4432,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='108';;;
+  const BUILD='109';;;
   let chip=null;
   function el(){
     if(chip)return chip;
