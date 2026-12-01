@@ -4260,7 +4260,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='100';;;
+  const BUILD='101';;;
   let chip=null;
   function el(){
     if(chip)return chip;
@@ -4341,6 +4341,10 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 .pk-installnote{position:fixed;right:14px;bottom:62px;z-index:3;max-width:235px;padding:10px 13px;border:1px solid #2c6e47;border-radius:12px;background:#08150f;color:#d7fbe4;font:600 12px/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 10px 26px #000a;text-align:left}
 .pk-installnote[hidden]{display:none}
 @media(max-width:560px){.pk-screen .pk-copyright{bottom:64px}}
+
+/* Keep every club crest the same size in team selection. */
+.teamrow .crest{width:64px;height:64px;min-width:64px;min-height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:50%;overflow:hidden;padding:0}
+.teamrow .crest img,.teamrow .crest .pk-team-sprite{display:block;width:64px;height:64px;max-width:64px;max-height:64px;object-fit:contain;border-radius:50%;flex:0 0 64px}
 </style>
 <button id="pkInstallBtn" class="pk-installbtn" type="button" hidden>&#11015; INSTALL APP</button>
 <div id="pkInstallNote" class="pk-installnote" hidden></div>
