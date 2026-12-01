@@ -4260,7 +4260,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='101';;;
+  const BUILD='102';;;
   let chip=null;
   function el(){
     if(chip)return chip;
@@ -4342,9 +4342,10 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 .pk-installnote[hidden]{display:none}
 @media(max-width:560px){.pk-screen .pk-copyright{bottom:64px}}
 
-/* Keep every club crest the same size in team selection. */
-.teamrow .crest{width:64px;height:64px;min-width:64px;min-height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:50%;overflow:hidden;padding:0}
-.teamrow .crest img,.teamrow .crest .pk-team-sprite{display:block;width:64px;height:64px;max-width:64px;max-height:64px;object-fit:contain;border-radius:50%;flex:0 0 64px}
+/* Uniform full-size crests for every club wherever a crest is shown. */
+.crest{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;flex:0 0 64px!important;display:grid;place-items:center;padding:0}
+.crest img,.crest .pk-team-sprite{display:block;width:64px!important;height:64px!important;max-width:64px!important;max-height:64px!important;object-fit:contain;flex:0 0 64px!important}
+
 </style>
 <button id="pkInstallBtn" class="pk-installbtn" type="button" hidden>&#11015; INSTALL APP</button>
 <div id="pkInstallNote" class="pk-installnote" hidden></div>
