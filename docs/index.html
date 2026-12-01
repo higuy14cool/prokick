@@ -775,18 +775,10 @@ function pkInMatchPenBegin(team,taker,spotX,spotY,dive,reason){
 function pkInMatchPenSetup(team,taker,spotX,spotY,dive){
  const isDive=!!dive;
  pkSetPiece={kind:'pen',team,taker,phase:'aim',mode:isDive?'dive':'shoot',spot:{x:spotX,y:spotY}};
- pkImOverlay.hidden=false;
- pkImOverlay.classList.remove('pk-im-shot','pk-im-saved');
- ['--ibx','--iby','--ibr','--ibs','--ikx','--ikr','--isx','--isy'].forEach(v=>pkImOverlay.style.removeProperty(v));
- const b=pkImOverlay.querySelector('.pk-im-ball');
- if(b){b.style.transition='none';void b.offsetWidth;b.style.transition='';}
- const callout=document.getElementById('pkImCallout');callout.className='pk-im-callout';callout.textContent='';
- document.getElementById('pkImAim').style.display='none';
- pkImOverlay.classList.toggle('pk-im-dive',isDive);
- const hint=document.getElementById('pkImHint');
- if(hint)hint.textContent=isDive?'TAP WHERE THE KEEPER SHOULD DIVE':'TAP ANYWHERE TO SHOOT THERE';
- document.getElementById('pkImTeam').textContent=(team===0?teams[home].name:teams[away].name)+(isDive?' · TAP TO DIVE':' · TAP TO SHOOT');
-}
+ pkPenaltyState={mode:'match',team,isDive,shooterNumber:taker&&taker.n||9,turn:team,shots:[0,0],scores:[0,0],aimX:.5,aimY:.5,preset:null,phase:'aim',winner:null,message:'',flight:null,replayFlight:null,replayActive:false,lastKick:null,goalRect:null};
+ pkImOverlay.hidden=true;
+ pkPenaltyOverlay.hidden=false;pkPenaltyUi();pkPenaltyEnterCinema();
+ }
 /* Opponent penalty: the player is the keeper and picks where to dive. */
 function pkInMatchPenDive(clientX,clientY){
  const s=pkSetPiece;if(!s||s.kind!=='pen'||s.phase!=='aim'||s.mode!=='dive')return;
@@ -884,6 +876,7 @@ function pkInMatchPenShoot(clientX,clientY){
 }
 function pkInMatchPenFinish(result){
  const s=pkSetPiece;pkSetPiece=null;
+ pkPenaltyState=null;pkPenaltyOverlay.hidden=true;pkPenaltyLeaveCinema();
  pkImOverlay.hidden=true;
  pkImOverlay.classList.remove('pk-im-shot','pk-im-saved','pk-im-dive');
  if(!s)return;
@@ -1166,11 +1159,11 @@ function pkPenaltyPlaceAimMarker(){
 }
 function drawPenaltyShootout3D(){
  if(!renderer||!scene||!camera||!pkPenaltyState)return;
- const st=pkPenaltyState,team=st.turn%2,dir=team===0?1:-1;
+ const st=pkPenaltyState,team=st.mode==='match'?st.team:st.turn%2,dir=team===0?1:-1;
  const goalPixelX=team===0?field.x+field.w:field.x;
  const spotX=goalPixelX-dir*132,spotY=H/2;
  syncPlayerObjects();
- const shooterIndex=players.findIndex(p=>p.team===team&&p.n===9);
+ const shooterIndex=players.findIndex(p=>p.team===team&&p.n===(st.shooterNumber||9));
  const keeperIndex=players.findIndex(p=>p.team!==team&&p.n===0);
  const shooter=playerObjects[shooterIndex],keeper=playerObjects[keeperIndex];
  const fl=st.replayActive?st.replayFlight:st.flight;
@@ -1245,35 +1238,35 @@ function pkPenResetScene(){
 const pkPenaltyZones=['left','center','right'];
 function pkPenaltyUi(){
  const s=pkPenaltyState;if(!s)return;
- const team=s.turn%2,homeName=teams[home].name,awayName=teams[away].name;
- const shooterBadge=document.getElementById('pkPenaltyShooterNow');if(shooterBadge)shooterBadge.textContent='NOW SHOOTING · '+(s.mode==='1'&&team===1?awayName:(team===0?homeName:awayName));
+ const team=s.mode==='match'?s.team:s.turn%2,homeName=teams[home].name,awayName=teams[away].name;
+ const shooterBadge=document.getElementById('pkPenaltyShooterNow');if(shooterBadge)shooterBadge.textContent='NOW SHOOTING · '+(team===0?homeName:awayName);
  document.getElementById('pkPenaltyHomeName').textContent=homeName;
  document.getElementById('pkPenaltyAwayName').textContent=awayName;
- document.getElementById('pkPenaltyHomeScore').textContent=s.scores[0];
- document.getElementById('pkPenaltyAwayScore').textContent=s.scores[1];
- document.getElementById('pkPenaltyHomeShots').textContent=s.shots[0]+' / 5 KICKS';
+ document.getElementById('pkPenaltyHomeScore').textContent=s.mode==='match'?goalsA:s.scores[0];
+ document.getElementById('pkPenaltyAwayScore').textContent=s.mode==='match'?goalsB:s.scores[1];
+ document.getElementById('pkPenaltyHomeShots').textContent=s.mode==='match'?'MATCH SCORE':s.shots[0]+' / 5 KICKS';
  const awayKickCounter=document.getElementById('pkPenaltyAwayShots');
- if(awayKickCounter)awayKickCounter.textContent=s.shots[1]+' / 5 KICKS';
- document.getElementById('pkPenaltyAwayShots').textContent=s.shots[1]+' / 5 KICKS';
- document.getElementById('pkPenaltyProgress').textContent=(s.turn<10?'KICK '+(Math.floor(s.turn/2)+1)+' OF 5':'SUDDEN DEATH · PAIR '+(Math.floor((s.turn-10)/2)+1))+' · '+s.shots[0]+'/5 — '+s.shots[1]+'/5';
+ if(awayKickCounter)awayKickCounter.textContent=s.mode==='match'?'ONE KICK':s.shots[1]+' / 5 KICKS';
+ document.getElementById('pkPenaltyAwayShots').textContent=s.mode==='match'?'ONE KICK':s.shots[1]+' / 5 KICKS';
+ document.getElementById('pkPenaltyProgress').textContent=s.mode==='match'?'MATCH PENALTY · ONE KICK':(s.turn<10?'KICK '+(Math.floor(s.turn/2)+1)+' OF 5':'SUDDEN DEATH · PAIR '+(Math.floor((s.turn-10)/2)+1))+' · '+s.shots[0]+'/5 — '+s.shots[1]+'/5';
  const zones=document.getElementById('pkPenaltyZones'),action=document.getElementById('pkPenaltyAction');
- document.getElementById('pkPenaltyInstruction').textContent=s.phase==='finished'?teams[s.winner===0?home:away].name+' WIN THE SHOOTOUT!':s.phase==='result'?s.message:(s.mode==='1'&&team===1?'Opponent penalty — choose where to dive!':(team===0?'PLAYER 1 · '+homeName:'PLAYER 2 · '+awayName)+' — take the penalty');
- document.getElementById('pkPenaltySub').textContent=s.phase==='finished'?'Final penalty score: '+s.scores[0]+' – '+s.scores[1]+'.':s.phase==='result'?'Penalty score: '+s.scores[0]+' – '+s.scores[1]+'.':(s.mode==='1'&&team===1?'Tap anywhere on the screen to choose your goalkeeper dive.':'Tap anywhere on the screen to aim; shots outside the goal will miss.');
+ document.getElementById('pkPenaltyInstruction').textContent=s.mode==='match'?(s.phase==='result'?s.message:(s.isDive?'Opponent penalty — choose where to dive!':(team===0?homeName:awayName)+' — take the penalty')):s.phase==='finished'?teams[s.winner===0?home:away].name+' WIN THE SHOOTOUT!':s.phase==='result'?s.message:(s.mode==='1'&&team===1?'Opponent penalty — choose where to dive!':(team===0?'PLAYER 1 · '+homeName:'PLAYER 2 · '+awayName)+' — take the penalty');
+ document.getElementById('pkPenaltySub').textContent=s.mode==='match'?(s.isDive?'Tap the goal to choose your goalkeeper dive.':'Tap the goal to aim; shots outside the goal will miss.') :s.phase==='finished'?'Final penalty score: '+s.scores[0]+' – '+s.scores[1]+'.':s.phase==='result'?'Penalty score: '+s.scores[0]+' – '+s.scores[1]+'.':(s.mode==='1'&&team===1?'Tap anywhere on the screen to choose your goalkeeper dive.':'Tap anywhere on the screen to aim; shots outside the goal will miss.');
  document.getElementById('pkPenaltyResult').textContent=s.message||'';
- const replayBtn=document.getElementById('pkPenaltyReplayAction');if(replayBtn)replayBtn.hidden=!(s.phase==='result'&&!!s.lastKick);
+ const replayBtn=document.getElementById('pkPenaltyReplayAction');if(replayBtn)replayBtn.hidden=!(s.phase==='result'&&!!s.lastKick&&s.mode!=='match');
  if(s.phase==='finished'){
   document.getElementById('pkVictoryTeamName').textContent=teams[s.winner===0?home:away].name+' WIN!';
   document.getElementById('pkVictoryScore').textContent=s.scores[0]+' – '+s.scores[1];
   pkPenaltyVictory.classList.add('show');
  }else pkPenaltyVictory.classList.remove('show');
  zones.hidden=s.phase==='finished';
- pkPenaltyOverlay.querySelectorAll('[data-penalty-zone]').forEach(b=>{b.disabled=s.phase!=='aim';b.classList.toggle('selected',!!s.preset&&b.dataset.penaltyZone===s.preset);if(b.classList.contains('pk-penalty-zone'))b.textContent=(s.mode==='1'&&team===1?'DIVE ':'')+({left:'↖ LEFT',center:'↑ CENTER',right:'↗ RIGHT'}[b.dataset.penaltyZone]);});
+ pkPenaltyOverlay.querySelectorAll('[data-penalty-zone]').forEach(b=>{b.disabled=s.phase!=='aim';b.classList.toggle('selected',!!s.preset&&b.dataset.penaltyZone===s.preset);if(b.classList.contains('pk-penalty-zone'))b.textContent=((s.mode==='match'&&s.isDive)||(s.mode==='1'&&team===1)?'DIVE ':'')+({left:'↖ LEFT',center:'↑ CENTER',right:'↗ RIGHT'}[b.dataset.penaltyZone]);});
  const aimMark=document.getElementById('pkPenAim');
  if(aimMark){aimMark.style.left=(s.aimX*100)+'%';aimMark.style.top=(s.aimY*100)+'%';aimMark.style.display=s.phase==='finished'?'none':'';}
  const hint=document.getElementById('pkPenHint');
- if(hint)hint.textContent=s.phase==='finished'?'SHOOTOUT OVER':s.mode==='1'&&team===1?'TAP ANYWHERE TO DIVE':'TAP ANYWHERE TO AIM';
+ if(hint)hint.textContent=s.phase==='finished'?'SHOOTOUT OVER':((s.mode==='match'&&s.isDive)||(s.mode==='1'&&team===1))?'TAP ANYWHERE TO DIVE':'TAP ANYWHERE TO AIM';
  if(s.phase==='aim')pkPenResetScene();
- action.textContent=s.phase==='finished'?'FINISH MATCH':s.phase==='result'?'NEXT KICK →':(s.mode==='1'&&team===1?'DIVE & TRY TO SAVE':'SHOOT PENALTY ⚽');
+ action.textContent=s.mode==='match'?(s.isDive?'DIVE & TRY TO SAVE':'SHOOT PENALTY ⚽'):s.phase==='finished'?'FINISH MATCH':s.phase==='result'?'NEXT KICK →':(s.mode==='1'&&team===1?'DIVE & TRY TO SAVE':'SHOOT PENALTY ⚽');
 }
 function pkPenaltyWinner(){
  const s=pkPenaltyState,homeLeft=Math.max(0,5-s.shots[0]),awayLeft=Math.max(0,5-s.shots[1]);
@@ -1294,19 +1287,17 @@ function pkPenaltyAimAt(clientX,clientY){
 }
 function pkPenaltyKick(){
  const s=pkPenaltyState;if(!s||s.phase!=='aim')return;
- const team=s.turn%2;
+ const team=s.mode==='match'?s.team:s.turn%2;
  const clamp=v=>Math.min(1,Math.max(0,v));
  let shot={x:s.aimX,y:s.aimY},keeper;
- if(s.mode==='1'&&team===1){
+ const cpuShooter=s.mode==='match'?!!s.isDive:(s.mode==='1'&&team===1);
+ if(cpuShooter){
   shot={x:.08+Math.random()*.84,y:.12+Math.random()*.72};
-  keeper={x:clamp(s.aimX+(Math.random()-.5)*.44),y:clamp(s.aimY+(Math.random()-.5)*.44)};
+  keeper={x:clamp(s.aimX+(Math.random()-.5)*.22),y:clamp(s.aimY+(Math.random()-.5)*.22)};
  }else{
   keeper={x:clamp(.5+(Math.random()-.5)*.7),y:clamp(.42+(Math.random()-.5)*.5)};
  }
  const onTarget=shot.x>=0&&shot.x<=1&&shot.y>=0&&shot.y<=1;
- const dx=Math.abs(shot.x-keeper.x),dy=Math.abs(shot.y-keeper.y);
- const off=Math.hypot(shot.x-.5,shot.y-.6);
- const saveChance=Math.max(.1,.5-off*.55);
  const saved=onTarget&&Math.hypot(shot.x-keeper.x,(shot.y-keeper.y)*1.15)<=.32;
  const scored=onTarget&&!saved;
  const goal=pkPenaltyOverlay.querySelector('.pk-pen-goal'),ball=pkPenaltyOverlay.querySelector('.pk-pen-ball'),kp=pkPenaltyOverlay.querySelector('.pk-pen-keeper');
@@ -1337,6 +1328,11 @@ function pkPenaltyKick(){
  s.message=!onTarget?'OFF TARGET!':scored?'GOAL! ⚽':'SAVED! 🧤';
  s.lastKick={shot:{x:shot.x,y:shot.y},keeper:{x:keeper.x,y:keeper.y},scored,onTarget};
  s.flight={start:performance.now(),duration:920,shot:{x:shot.x,y:shot.y},keeper:{x:keeper.x,y:keeper.y},scored,onTarget};
+ if(s.mode==='match'){
+  s.phase='result';pkPenaltyUi();
+  setTimeout(()=>pkInMatchPenFinish(!onTarget?'miss':saved?'saved':'goal'),1050);
+  return;
+ }
  const winner=pkPenaltyWinner();if(winner!==null){s.winner=winner;s.phase='finished';}else s.phase='result';
  pkPenaltyUi();
 }
@@ -4434,7 +4430,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='111';;;
+  const BUILD='112';;;
   let chip=null;
   function el(){
     if(chip)return chip;
