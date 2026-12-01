@@ -160,7 +160,7 @@
 <div class="underfield"><div class="tip">Move: <b>WASD / arrows</b> · Shoot: hold <b>Space</b>, release · Pass: hold <b>X</b>, release · Tackle: <b>Z</b> · Sprint: <b>Shift</b></div><div class="controls"><button class="btn-primary" id="startBtn">▶ Start match</button><button class="btn-secondary" id="pauseBtn">Ⅱ Pause</button><button class="btn-warn" id="resetBtn">↻ Reset</button></div></div><div class="exit-row"><button id="pkExitGame" class="pk-exit-btn">← Exit game</button></div>
 <div class="mobile-controls"><button class="btn-secondary" data-key="ArrowUp">▲</button><button class="btn-secondary" data-key="ArrowLeft">◀</button><button class="btn-secondary" data-key="ArrowDown">▼</button><button class="btn-secondary" data-key="ArrowRight">▶</button><button class="btn-primary" data-key="Space">SHOOT</button></div>
 </section><aside class="sidebar">
-<div class="panel"><h2>Match setup</h2><div class="teamrow"><div class="crest" id="crestA">🟠</div><div><div class="teamname" id="nameA">FC Chicken Wings</div><div class="teammeta">HOME · YOU CONTROL</div></div></div><label for="teamA" class="help">Your team</label><select class="select" id="teamA"><option value="chicken">FC Chicken Wings</option><option value="dragon">Dragonwolves</option><option value="bears">Dearborn Bears</option></select><div class="teamrow"><div class="crest" id="crestB">🔵</div><div><div class="teamname" id="nameB">Dragonwolves</div><div class="teammeta">AWAY · CPU OPPONENT</div></div></div><label for="teamB" class="help">Opponent</label><select class="select" id="teamB"><option value="dragon">Dragonwolves</option><option value="chicken">FC Chicken Wings</option><option value="bears">Dearborn Bears</option></select><button class="btn-primary" id="applyBtn" style="width:100%">Apply teams</button><div class="divider"></div><div class="help">Choose your club and play against a computer-controlled team. Clubs and player names in this prototype are fictional.</div></div>
+<div class="panel"><h2>Match setup</h2><div class="teamrow"><div class="crest" id="crestA">🟠</div><div><div class="teamname" id="nameA">FC Chicken Wings</div><div class="teammeta">HOME · YOU CONTROL</div></div></div><label for="teamA" class="help">Your team</label><select class="select" id="teamA"><option value="chicken">FC Chicken Wings</option><option value="dragon">Dragonwolves</option><option value="bears">Dearborn Bears</option></select><div class="teamrow"><div class="crest" id="crestB">🔵</div><div><div class="teamname" id="nameB">Dragonwolves</div><div class="teammeta" id="pkOpponentMeta">AWAY · CPU OPPONENT</div></div></div><label for="teamB" class="help">Opponent</label><select class="select" id="teamB"><option value="dragon">Dragonwolves</option><option value="chicken">FC Chicken Wings</option><option value="bears">Dearborn Bears</option></select><button class="btn-primary" id="applyBtn" style="width:100%">Apply teams</button><div class="divider"></div><div class="help">Choose your club and play against a computer-controlled team. Clubs and player names in this prototype are fictional.</div></div>
 <div class="panel"><h2>FC Chicken Wings XI</h2><div class="playerlist"><div class="player"><span class="num">1</span><span>Goalkeeper</span></div><div class="player"><span class="num">2</span><span>Left Defender</span></div><div class="player"><span class="num">4</span><span>Center Defender</span></div><div class="player"><span class="num">5</span><span>Defender</span></div><div class="player"><span class="num">9</span><span>Defensive Mid</span></div><div class="player"><span class="num">8</span><span>Midfielder</span></div><div class="player"><span class="num">6</span><span>Midfielder</span></div><div class="player"><span class="num">7</span><span>Midfielder</span></div><div class="player"><span class="num">11</span><span>Left Forward</span></div><div class="player"><span class="num">10</span><span>Striker</span></div><div class="player"><span class="num">12</span><span>Midfielder</span></div></div></div>
 <div class="panel"><h2>How to play</h2><div class="help"><b>WASD / arrows</b> — move the selected player.<br><b>Space</b> — shoot toward the opponent's goal.<br><b>X</b> — pass to a teammate.<br><b>Z</b> — tackle.<br><b>Shift</b> — sprint.<br><b>Match limit</b> — 4 minutes (1:30 in futsal and 2v2).<br><b>Start match</b> — start the clock and AI.<br><b>Pause</b> — freeze the action.</div></div>
 </aside></main><footer class="bottom"><span>PROKICK · 3D SOCCER</span><span>11-a-side · Four-minute matches · Goal replays</span></footer>
@@ -4357,5 +4357,19 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   });
 })();
 </script>
+
+<script>
+(()=> {
+ const meta=document.getElementById('pkOpponentMeta');
+ if(!meta)return;
+ const syncOpponentMeta=()=>{meta.textContent=document.body.dataset.playerMode==='2'?'AWAY · PLAYER 2':'AWAY · CPU OPPONENT';};
+ document.getElementById('pkContinue')?.addEventListener('click',()=>setTimeout(syncOpponentMeta,0));
+ document.querySelectorAll('.pk-mode').forEach(button=>button.addEventListener('click',()=>setTimeout(syncOpponentMeta,0)));
+ document.getElementById('pkBack')?.addEventListener('click',()=>setTimeout(syncOpponentMeta,0));
+ document.getElementById('pkPlay')?.addEventListener('click',()=>setTimeout(syncOpponentMeta,0));
+ syncOpponentMeta();
+})();
+</script>
+
 </body>
 </html>
