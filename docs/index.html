@@ -4260,7 +4260,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
 (function(){
-  const BUILD='102';;;
+  const BUILD='103';;;
   let chip=null;
   function el(){
     if(chip)return chip;
@@ -4346,6 +4346,9 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 .crest{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;flex:0 0 64px!important;display:grid;place-items:center;padding:0}
 .crest img,.crest .pk-team-sprite{display:block;width:64px!important;height:64px!important;max-width:64px!important;max-height:64px!important;object-fit:contain;flex:0 0 64px!important}
 
+
+/* Keep generated club marks full-size in tournament pickers and matchup cards too. */
+.axp-teambtn .axp-badge.pk-team-sprite,.axp-matchteam .axp-badge.pk-team-sprite{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;max-width:64px!important;max-height:64px!important;flex:0 0 64px!important;background-size:500% 200%;border-radius:50%;display:block}
 </style>
 <button id="pkInstallBtn" class="pk-installbtn" type="button" hidden>&#11015; INSTALL APP</button>
 <div id="pkInstallNote" class="pk-installnote" hidden></div>
