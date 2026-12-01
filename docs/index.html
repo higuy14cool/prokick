@@ -2899,7 +2899,7 @@ let gen=0,celebTimer=null,confettiRaf=null,lastSkip=0;
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
-function badge(t){return '<span class="axp-badge" style="background:'+t.color+';color:'+pkBadgeText(t.color)+'">'+t.short+'</span>';}
+function badge(t){const c=({arg:'pk-logo-arg',apu:'pk-logo-apu',irc:'pk-logo-irc',vgs:'pk-logo-vgs',cra:'pk-logo-cra',vlr:'pk-logo-vlr',tns:'pk-logo-tns',rso:'pk-logo-rso',phx:'pk-logo-phx'})[t.id];return c?'<span class="axp-badge pk-team-sprite '+c+'" role="img" aria-label="'+t.name+' logo"></span>':'<span class="axp-badge" style="background:'+t.color+';color:'+pkBadgeText(t.color)+'">'+t.short+'</span>';}
 const pkBadgeText=c=>{const n=parseInt(String(c).replace('#',''),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#08150f':'#ffffff';};
 function poisson(lambda){const L=Math.exp(-Math.max(.15,lambda));let k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
 function simScore(a,b){
@@ -3550,7 +3550,7 @@ let season=!!cfg.seasonByDefault;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
 const badgeText=c=>{const n=parseInt(String(c).replace('#',''),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#08150f':'#ffffff';};
-const badge=t=>'<span class="axp-badge" style="background:'+t.color+';color:'+badgeText(t.color)+'">'+t.short+'</span>';
+const badge=t=>{const c=({arg:'pk-logo-arg',apu:'pk-logo-apu',irc:'pk-logo-irc',vgs:'pk-logo-vgs',cra:'pk-logo-cra',vlr:'pk-logo-vlr',tns:'pk-logo-tns',rso:'pk-logo-rso',phx:'pk-logo-phx'})[t.id];return c?'<span class="axp-badge pk-team-sprite '+c+'" role="img" aria-label="'+t.name+' logo"></span>':'<span class="axp-badge" style="background:'+t.color+';color:'+badgeText(t.color)+'">'+t.short+'</span>';};
 const poisson=lam=>{const L=Math.exp(-Math.max(.15,lam));let k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;};
 function simScore(a,b){
   const d=(a.strength-b.strength)/11;
