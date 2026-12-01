@@ -1526,7 +1526,7 @@ function pkCelebrationCapture(dt){
   badge.style.cssText='position:absolute;left:18px;bottom:18px;z-index:100001;padding:11px 16px;border:1px solid #f5d76e;border-radius:7px;background:#07150feF;color:#ffe58a;font-size:12px;font-weight:1000;letter-spacing:1.2px;box-shadow:0 4px 18px #0009;pointer-events:none;';
   overlay.appendChild(badge);
   const originalUi=pkPenaltyUi;
-  pkPenaltyUi=function(){originalUi();const s=pkPenaltyState;if(!s)return;const team=s.turn%2;const shooterName=(s.mode==='1'&&team===1?(teams[away]||{}).name:(team===0?(teams[home]||{}).name:(teams[away]||{}).name))||'';badge.textContent='NOW SHOOTING'+(shooterName?' · '+shooterName:'');};
+  pkPenaltyUi=function(){originalUi();const s=pkPenaltyState;if(!s)return;const team=s.mode==='match'?s.team:s.turn%2;const shooterName=(s.mode==='1'&&team===1?(teams[away]||{}).name:(team===0?(teams[home]||{}).name:(teams[away]||{}).name))||'';badge.textContent='NOW SHOOTING'+(shooterName?' · '+shooterName:'');};
  }
 })();
 let futsalMode=false;
