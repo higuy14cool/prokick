@@ -4256,44 +4256,65 @@ window.addEventListener('DOMContentLoaded',()=>{
 <style>
 #pkUpdateChip{position:fixed;left:14px;bottom:14px;z-index:4200;display:none;align-items:center;gap:8px;background:#0f2b1c;color:#eafff1;border:1px solid #22c55e;border-radius:999px;padding:11px 16px;font:900 12px/1.1 var(--site-font-body,system-ui);letter-spacing:.6px;cursor:pointer;box-shadow:0 10px 26px #0007}
 #pkUpdateChip[data-show="1"]{display:inline-flex}
+#pkUpdateChip[aria-busy="true"]{opacity:.75;cursor:progress}
 </style>
 <script>
-/* Self-update: if the deployed build is newer than this page, offer a one-tap reload. */
+/* Self-update: offer a reload only when the deployed page really is a newer build
+   than this one. The deployed index.html is the source of truth, so the banner can
+   never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='95';
-  let chip=null;
+  const BUILD='96';
+  let chip=null,busy=false;
   function el(){
     if(chip)return chip;
     chip=document.createElement('button');
     chip.id='pkUpdateChip';chip.type='button';
-    chip.textContent='⟳ UPDATE READY · TAP TO RELOAD';
-    chip.addEventListener('click',async()=>{
-      try{
-        const regs=await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r=>r.unregister()));
-        const keys=await caches.keys();
-        await Promise.all(keys.map(k=>caches.delete(k)));
-      }catch(e){}
-      location.reload();
-    });
+    chip.textContent='\u27f3 UPDATE READY \u00b7 TAP TO RELOAD';
+    chip.addEventListener('click',reloadToNewBuild);
     document.body.appendChild(chip);
     return chip;
   }
+  function show(){const c=el();c.dataset.show='1';c.disabled=false;c.removeAttribute('aria-busy');c.textContent='\u27f3 UPDATE READY \u00b7 TAP TO RELOAD';}
+  function hide(){if(chip)chip.dataset.show='0';}
+  async function reloadToNewBuild(){
+    if(busy)return;
+    busy=true;
+    const c=el();
+    c.disabled=true;c.setAttribute('aria-busy','true');
+    c.textContent='\u27f3 RELOADING\u2026';
+    // Drop the old service worker and its caches, but never wait on a slow one.
+    const cleanup=(async()=>{
+      try{
+        const regs=await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r=>r.unregister()));
+      }catch(e){}
+      try{
+        const keys=await caches.keys();
+        await Promise.all(keys.map(k=>caches.delete(k)));
+      }catch(e){}
+    })();
+    await Promise.race([cleanup,new Promise(r=>setTimeout(r,2500))]);
+    const url=new URL(location.href);
+    url.searchParams.set('b',String(Date.now()));
+    location.replace(url.toString());
+  }
   async function check(){
-    if(!navigator.onLine)return;
+    if(busy||!navigator.onLine)return;
     try{
-      const r=await fetch('./sw.js',{cache:'no-store'});
+      // build.txt is written next to the game on every build, so it always names
+      // the deployed build. A tiny file, never cached (the service worker skips ?b=
+      // requests), and it cannot be fooled by an old service-worker cache number.
+      const r=await fetch('./build.txt?b='+Date.now(),{cache:'no-store'});
       if(!r.ok)return;
-      const m=/CACHE\s*=\s*['"]prokick-v(\d+)['"]/.exec(await r.text());
-      if(!m||m[1]===BUILD)return;
-      el().dataset.show='1';
+      const txt=(await r.text()).trim();
+      const m=/^(\d{1,6})$/.exec(txt);
+      if(!m)return;
+      if(parseInt(m[1],10)>parseInt(BUILD,10))show();else hide();
     }catch(e){}
   }
-  if('serviceWorker' in navigator){
-    addEventListener('load',check);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
-    setInterval(check,120000);
-  }
+  addEventListener('load',()=>setTimeout(check,1200));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,600);});
+  setInterval(check,120000);
 })();
 </script>
 

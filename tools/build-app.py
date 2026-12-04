@@ -107,6 +107,21 @@ def main() -> int:
     html = html[: html.rfind("</body>")] + SW_REGISTER + "\n</html>\n"
     OUT.write_text(html, encoding="utf-8")
     print(f"build-app: wrote {OUT.relative_to(ROOT)} ({len(html)} bytes)")
+    # Keep the service-worker cache version in lockstep with BUILD, so the in-page
+    # "update ready" check can never be fooled by a stale cache number.
+    m = re.search(r"const BUILD='(\d+)'", html)
+    if m:
+        for d in (ROOT / "docs", ROOT / "prokick-app"):
+            if d.exists():
+                (d / "build.txt").write_text(m.group(1) + "\n", encoding="utf-8")
+                print(f"build-app: {d.name}/build.txt -> {m.group(1)}")
+        for sw in (ROOT / "docs" / "sw.js", ROOT / "prokick-app" / "sw.js"):
+            if sw.exists():
+                t = sw.read_text(encoding="utf-8")
+                t2 = re.sub(r"const CACHE = 'prokick-v\d+';", f"const CACHE = 'prokick-v{m.group(1)}';", t)
+                if t2 != t:
+                    sw.write_text(t2, encoding="utf-8")
+                print(f"build-app: {sw.relative_to(ROOT)} cache -> prokick-v{m.group(1)}")
     return 0
 
 

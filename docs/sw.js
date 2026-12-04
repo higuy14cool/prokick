@@ -1,5 +1,5 @@
 // ProKick offline cache. Bump CACHE when index.html changes.
-const CACHE = 'prokick-v113';
+const CACHE = 'prokick-v96';
 const ASSETS = [
   './',
   './index.html',
@@ -31,6 +31,9 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => caches.open(CACHE))
+      .then(cache => cache.keys().then(reqs => Promise.all(
+        reqs.filter(r => r.url.indexOf('?b=') !== -1).map(r => cache.delete(r)))))
       .then(() => self.clients.claim())
   );
 });
@@ -38,6 +41,10 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  // Build probes from the self-update check must always reach the network and
+  // must never be stored in the offline cache.
+  if (request.url.indexOf('?b=') !== -1) return;
 
   // Navigations: never show a hosting/proxy error page in place of the game.
   // A cached copy wins over any failed or non-OK response, so the app still
