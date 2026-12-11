@@ -1125,6 +1125,7 @@ pkPenaltyOverlay.querySelector('.pk-penalty-card').appendChild(pkPenaltyVictory)
 let pkPenaltyState=null;
 let pkPenaltyCanvasMarker=null;
 function pkPenaltyEnterCinema(){
+ if(playerObjects)playerObjects.forEach(o=>{if(o){o.group.visible=true;if(o.numberSprite)o.numberSprite.visible=true;}});
  if(!pkPenaltyCanvasMarker&&canvas.parentNode){
   pkPenaltyCanvasMarker=document.createComment('ProKick field canvas location');
   canvas.parentNode.insertBefore(pkPenaltyCanvasMarker,canvas);
@@ -1135,6 +1136,7 @@ function pkPenaltyEnterCinema(){
  requestAnimationFrame(()=>{resizeThree();drawPenaltyShootout3D();});
 }
 function pkPenaltyLeaveCinema(){
+ if(playerObjects)playerObjects.forEach(o=>{if(o){o.group.visible=true;if(o.numberSprite)o.numberSprite.visible=true;}});
  document.body.classList.remove('pk-penalty-live');
  if(ballMesh)ballMesh.scale.set(1,1,1);
  if(pkPenaltyCanvasMarker&&pkPenaltyCanvasMarker.parentNode){
@@ -4433,7 +4435,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='99';
+  const BUILD='100';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
