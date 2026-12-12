@@ -136,7 +136,7 @@
 <div class="app" id="app">
 <section id="pkHome" class="pk-screen"><div class="pk-ball"><img class="pk-applogo" src="icons/icon-192.png" alt="ProKick logo" width="116" height="116"></div><div class="pk-eyebrow">THE COMPETITIVE FOOTBALL GAME</div><h1>ProKick</h1><p>Build your team. Own the pitch.</p><button id="pkPlay" class="pk-bigbtn">PLAY <span>▶</span></button><button id="pkResumeTournament" class="pk-resumebtn" type="button" hidden>🏆 RESUME TOURNAMENT</button><button id="pkCancelTournament" class="pk-cancelbtn" type="button" hidden>✕ CANCEL TOURNAMENT</button><div class="pk-copyright">© 2026 POWERPLAY Studios</div></section>
 <section id="pkLeagueSelect" class="pk-screen" hidden>
-  <button id="pkLeagueBack" class="pk-back pk-corner-back">← Go Back</button>
+  <button id="pkLeagueBack" class="pk-back pk-corner-back">← Go Back</button><button id="pkSettingsBtn" class="pk-settings-corner" type="button">⚙️ Settings</button>
   <div class="pk-eyebrow">CHOOSE YOUR COMPETITION</div>
   <h1>Choose a league</h1>
   <p>Select the competition you want to play.</p>
@@ -146,6 +146,21 @@
     <button class="pk-mode" id="pkApexCup" type="button"><span>🏆</span><b>The Apex Cup Tournament</b><small>12 teams · Group stage → Knockouts → Final</small></button>
     <button class="pk-mode" id="pkOtherLeague" type="button"><span>🌐</span><b>Other</b><small>Other modes</small></button>
   </div>
+</section>
+<section id="pkSettings" class="pk-screen" hidden>
+<button id="pkSettingsBack" class="pk-back pk-corner-back">← Go Back</button>
+<div class="pk-eyebrow">SETTINGS</div><h1>Settings</h1>
+<p>Your choices are saved on this device.</p>
+<h2 class="pk-set-h">⭐ Favourite team</h2><p class="pk-set-sub">Your favourite team is picked first when you set up a match.</p>
+<div id="pkFavTeams" class="pk-set-grid"></div>
+<h2 class="pk-set-h">🎮 Controller style</h2><p class="pk-set-sub">Classic is the normal controller. Pick the layout you play best with.</p>
+<div class="pk-modecards pk-set-ctrls">
+<button class="pk-mode pk-set-ctrl" type="button" data-pk-ctrl="classic"><span>🎮</span><b>Classic</b><small>The normal controller</small></button>
+<button class="pk-mode pk-set-ctrl" type="button" data-pk-ctrl="alternate"><span>🔁</span><b>Alternate</b><small>Joystick on the right, buttons on the left</small></button>
+<button class="pk-mode pk-set-ctrl" type="button" data-pk-ctrl="big"><span>👆</span><b>Big Buttons</b><small>Bigger joystick and buttons — easier to tap</small></button>
+<button class="pk-mode pk-set-ctrl" type="button" data-pk-ctrl="compact"><span>🔍</span><b>Compact</b><small>Smaller controller — more of the pitch on show</small></button>
+</div>
+<button id="pkSettingsDone" class="pk-bigbtn" type="button">DONE ✓</button>
 </section>
 <section id="pkGameTypes" class="pk-screen" hidden><button id="pkGameTypesBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">CHOOSE YOUR GAME</div><h1>Pick a game mode</h1><p>Choose how you want to play ProKick.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkClassicMatch"><span>🏟️</span><b>Classic Match</b><small>Play a full soccer match</small></button><button class="pk-mode" id="pkFutsal"><span>⚡</span><b>Futsal</b><small>Fast indoor soccer</small></button><button class="pk-mode" id="pkPenalties"><span>🥅</span><b>Penalties</b><small>Test your penalty skills</small></button></div></section>
 <section id="pkModes" class="pk-screen" hidden><button id="pkModesBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">CHOOSE YOUR MATCH</div><h1>How do you want to play?</h1><div class="pk-modecards"><button class="pk-mode selected" data-mode="1"><span>🧤</span><b>1 Player</b><small>Play against the computer</small></button><button class="pk-mode" data-mode="2"><span>🎮</span><b>2 Players</b><small>Play with a friend</small></button></div><button id="pkContinue" class="pk-bigbtn">CONTINUE →</button></section>
@@ -481,7 +496,7 @@ function drawPenaltySpotCam(celebrate){
  if(!renderer||!scene||!camera)return;
  pkSetFov(12);
  const gs=goalSequence,p=gs.penaltySpot,dir=gs.scoringTeam===0?1:-1;
- const goalX=gs.scoringTeam===0?field.x+field.w:field.x;
+ const goalX=futsalMode?(gs.scoringTeam===0?W/2+field.w*.26:W/2-field.w*.26):(gs.scoringTeam===0?field.x+field.w:field.x);
  syncPlayerObjects();
  players.forEach((pl,i)=>{const o=playerObjects[i];if(!o)return;const cheer=!!(celebrate&&i===gs.scorerIndex);const jump=cheer?Math.abs(Math.sin(gs.elapsed*9))*.9:0;
   o.group.position.set(worldX(pl.x),jump,worldZ(pl.y));
@@ -502,7 +517,7 @@ function drawPenaltyReplay(){pkSetFov(12);
  if(!renderer||!scene||!camera)return;
  const gs=goalSequence,p=gs.penaltySpot,aim=gs.penaltyAim||{x:.5,y:.55},dir=gs.scoringTeam===0?1:-1;
  const dur=Math.max(.001,pkReplayDuration()),t=Math.min(1,gs.elapsed/dur);
- const goalX=gs.scoringTeam===0?field.x+field.w:field.x;
+ const goalX=futsalMode?(gs.scoringTeam===0?W/2+field.w*.26:W/2-field.w*.26):(gs.scoringTeam===0?field.x+field.w:field.x);
  syncPlayerObjects();
  players.forEach((pl,i)=>{const o=playerObjects[i];if(!o)return;
   o.group.position.set(worldX(pl.x),0,worldZ(pl.y));
@@ -510,7 +525,7 @@ function drawPenaltyReplay(){pkSetFov(12);
   o.group.rotation.z=0;
   o.ring.visible=i===gs.scorerIndex;
   o.numberSprite.position.set(worldX(pl.x),2.15,worldZ(pl.y)+1.03);});
- const startX=p.x+dir*12,startY=p.y,endX=goalX+dir*6,endY=H/2+(aim.y-.5)*124;
+ const startX=p.x+dir*12,startY=p.y,endX=goalX+dir*6,endY=H/2+(aim.y-.5)*(futsalMode?62:124);
  const k=Math.min(1,t/.78);
  const bx=startX+(endX-startX)*k,by=startY+(endY-startY)*k;
  if(ballMesh)ballMesh.position.set(worldX(bx),.36,worldZ(by));
@@ -1124,12 +1139,12 @@ function pkPenaltyLeaveCinema(){
  }
  resizeThree();
 }
-function pkPenaltyProjectedGoalRect(goalX){
+function pkPenaltyProjectedGoalRect(goalX,halfW,halfH){
  if(!camera)return null;
  camera.updateMatrixWorld(true);
- const r=canvas.getBoundingClientRect(),half=4.212;
+ const r=canvas.getBoundingClientRect(),half=halfW||4.212;
  const corners=[
-  [0.04,-half],[0.04,half],[2.84,-half],[2.84,half]
+  [0.04,-half],[0.04,half],[(halfH||2.84),-half],[(halfH||2.84),half]
  ];
  const pts=corners.map(([y,z])=>{
   const v=new THREE.Vector3(worldX(goalX),y,z);v.project(camera);
@@ -1148,8 +1163,9 @@ function pkPenaltyPlaceAimMarker(){
 function drawPenaltyShootout3D(){
  if(!renderer||!scene||!camera||!pkPenaltyState)return;
  const st=pkPenaltyState,team=st.mode==='match'?st.team:st.turn%2,dir=team===0?1:-1;
- const goalPixelX=team===0?field.x+field.w:field.x;
- const spotX=goalPixelX-dir*132,spotY=H/2;
+ const pkFut=!!futsalMode;
+ const goalPixelX=pkFut?W/2+dir*field.w*.26:(team===0?field.x+field.w:field.x);
+ const spotX=goalPixelX-dir*(pkFut?90:132),spotY=H/2;
  syncPlayerObjects();
  const shooterIndex=players.findIndex(p=>p.team===team&&p.n===(st.shooterNumber||9));
  const keeperIndex=players.findIndex(p=>p.team!==team&&p.n===0);
@@ -1163,7 +1179,7 @@ function drawPenaltyShootout3D(){
  camera.position.set(camX,5.0,worldZ(spotY)+dir*2.4);
  camera.lookAt(worldX(goalPixelX-dir*1.5),1.42,worldZ(spotY));
  camera.updateMatrixWorld(true);
- st.goalRect=pkPenaltyProjectedGoalRect(goalPixelX);
+ st.goalRect=pkPenaltyProjectedGoalRect(goalPixelX,pkFut?3.2:4.212,pkFut?2.8:2.84);
  players.forEach((pl,i)=>{
   const obj=playerObjects[i];if(!obj)return;
   const isShooter=i===shooterIndex,isKeeper=i===keeperIndex;
@@ -1186,7 +1202,7 @@ function drawPenaltyShootout3D(){
    obj.group.position.set(
     worldX(goalPixelX-dir*10),
     fl?Math.sin(dive*Math.PI)*.34+(1-keeperY)*.55*dive:0,
-    worldZ(H/2+(keeperX-.5)*74*dir*dive)
+    worldZ(H/2+(keeperX-.5)*(pkFut?44:74)*dir*dive)
    );
    obj.group.rotation.set(fl?side*.92*dive:0,dir>0?-Math.PI/2:Math.PI/2,fl?side*.12*dive:0);
    if(obj.armL)obj.armL.rotation.z=fl?-.75*dive:0;
@@ -1199,7 +1215,7 @@ function drawPenaltyShootout3D(){
  if(ballMesh){
   if(fl){
    const endX=worldX(goalPixelX+dir*2.8);
-   const endZ=worldZ(H/2+(fl.shot.x-.5)*92*dir);
+   const endZ=worldZ(H/2+(fl.shot.x-.5)*(pkFut?58:92)*dir);
    const endY=.16+(1-fl.shot.y)*2.84;
    const arc=Math.sin(Math.PI*t)*.82;
    ballMesh.position.set(startX+(endX-startX)*ease,.36+(endY-.36)*ease+arc,startZ+(endZ-startZ)*ease);
@@ -1580,7 +1596,7 @@ update=function(dt){
 };
 let futsalMarkGroup=null;
 const drawBeforeFutsalCamera=draw;
-draw=function(){drawBeforeFutsalCamera();if(futsalMode&&camera&&renderer){pkSetFov(30);camera.position.set(0,48,57);camera.lookAt(0,.7,0);renderer.render(scene,camera);}};
+draw=function(){drawBeforeFutsalCamera();if(futsalMode&&camera&&renderer&&!document.body.classList.contains('pk-penalty-live')&&!(goalSequence&&goalSequence.penalty)){pkSetFov(30);camera.position.set(0,48,57);camera.lookAt(0,.7,0);renderer.render(scene,camera);}};
 const originalMakePlayers=makePlayers;
 makePlayers=function(){
  originalMakePlayers();
@@ -4414,7 +4430,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='101';
+  const BUILD='103';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
@@ -4500,7 +4516,90 @@ body[data-player-mode="2"].pk-match #pkController2 .action-btn[hidden]{display:n
  body[data-player-mode="2"].pk-match #pkController2 .action-icon{font-size:16px}
  body[data-player-mode="2"].pk-match #pkController2 .action-switch{min-height:38px;padding:8px;font-size:8px}
 }
+
+/* ===== Settings (league screen button + controller styles) ===== */
+.pk-settings-corner{position:absolute;top:22px;right:22px;z-index:6;margin:0;padding:11px 16px;border:1px solid #4ade8066;border-radius:12px;background:#102a1c;color:#e8f9ed;font-weight:800;cursor:pointer}
+.pk-settings-corner:hover{filter:brightness(1.25)}
+@media(max-width:520px){.pk-settings-corner{top:12px;right:12px;padding:9px 12px;font-size:13px}}
+#pkSettings{justify-content:flex-start;overflow-y:auto;padding-top:86px;padding-bottom:40px}
+.pk-set-h{font-size:clamp(22px,4vw,34px);letter-spacing:-.5px;margin:26px 0 2px;color:#f0fdf4}
+.pk-set-sub{margin:2px 0 14px!important}
+.pk-set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:min(920px,94vw);margin:0 auto}
+.pk-set-team{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 14px;background:#102a1c;color:#f0fdf4;border:2px solid #315840;border-radius:14px;font-size:15px}
+.pk-set-team.selected{border-color:#facc15;box-shadow:0 0 0 3px #facc1533;background:#2a2410}
+.pk-set-team .pk-set-fav{margin-left:auto;color:#facc15;font-size:18px}
+.pk-set-ctrls{gap:12px;margin:6px 0 24px}
+.pk-set-ctrls .pk-mode{min-height:138px;width:min(210px,42vw)}
+.pk-set-ctrls .pk-mode span{font-size:32px}
+/* Alternate: joystick and buttons swap sides */
+body[data-pk-controller="alternate"] .field-wrap .gamepad{flex-direction:row-reverse}
+body[data-pk-controller="alternate"] #pkController2{flex-direction:row-reverse}
+/* Big Buttons */
+body[data-pk-controller="big"] .field-wrap .gamepad .joystick{width:clamp(185px,26vw,270px);height:clamp(185px,26vw,270px)}
+body[data-pk-controller="big"] .field-wrap .gamepad .action-pad{grid-template-columns:repeat(2,clamp(135px,17vw,195px));grid-template-rows:repeat(2,clamp(135px,17vw,195px))}
+body[data-player-mode="2"][data-pk-controller="big"].pk-match .field-wrap .gamepad .joystick{width:clamp(185px,26vw,270px);height:clamp(185px,26vw,270px)}
+body[data-player-mode="2"][data-pk-controller="big"].pk-match .field-wrap .gamepad .action-pad{grid-template-columns:repeat(2,clamp(135px,17vw,195px));grid-template-rows:repeat(2,clamp(135px,17vw,195px))}
+body[data-pk-controller="big"] #pkController2 .p2-joystick{width:clamp(150px,20vw,220px);height:clamp(150px,20vw,220px)}
+body[data-pk-controller="big"] #pkController2 .p2-actions{grid-template-columns:repeat(2,clamp(110px,14vw,160px));grid-template-rows:repeat(2,clamp(110px,14vw,160px))}
+/* Compact */
+body[data-pk-controller="compact"] .field-wrap .gamepad .joystick{width:clamp(80px,9vw,96px);height:clamp(80px,9vw,96px)}
+body[data-pk-controller="compact"] .field-wrap .gamepad .action-pad{grid-template-columns:repeat(2,clamp(62px,7.5vw,84px));grid-template-rows:repeat(2,clamp(62px,7.5vw,84px))}
+body[data-player-mode="2"][data-pk-controller="compact"].pk-match .field-wrap .gamepad .joystick{width:clamp(80px,9vw,96px);height:clamp(80px,9vw,96px)}
+body[data-player-mode="2"][data-pk-controller="compact"].pk-match .field-wrap .gamepad .action-pad{grid-template-columns:repeat(2,clamp(62px,7.5vw,84px));grid-template-rows:repeat(2,clamp(62px,7.5vw,84px))}
+body[data-pk-controller="compact"] #pkController2 .p2-joystick{width:clamp(56px,7vw,68px);height:clamp(56px,7vw,68px)}
+body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-columns:repeat(2,clamp(42px,5.5vw,56px));grid-template-rows:repeat(2,clamp(42px,5.5vw,56px))}
 </style>
+<script>
+/* ===== Settings: favourite team + controller style (saved on this device) ===== */
+(function(){
+ var KEY='pkSettings.v1';
+ var S={fav:'chicken',ctrl:'classic'};
+ try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object'){if(d.fav)S.fav=d.fav;if(d.ctrl)S.ctrl=d.ctrl;}}catch(e){}
+ var TEAMS=[['chicken','FC Chicken Wings','\uD83D\uDFE0'],['dragon','Dragonwolves FC','\uD83D\uDD35'],['bears','Bears FC','\uD83D\uDC3B'],['arg','Argens','\u26AA'],['apu','Apex United','\uD83D\uDD34'],['irc','Ironclad FC','\uD83D\uDD18'],['vgs','Vanguard Strikers','\uD83D\uDE35'],['cra','Crimson Athletic','\u26AB'],['vlr','Velocity Rovers','\uD83D\uDFE3'],['tns','Titan Sporting','\uD83D\uDFEA'],['rso','Real Sovereign','\uD83D\uDFE2'],['phx','Phantom XI','\uD83D\uDFE4'],['cookers','Cookers FC','\uD83C\uDF73']];
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+ function applyCtrl(){
+   document.body.dataset.pkController=S.ctrl;
+   document.querySelectorAll('[data-pk-ctrl]').forEach(function(b){b.classList.toggle('selected',b.dataset.pkCtrl===S.ctrl);});
+ }
+ function markFavGrid(){
+   document.querySelectorAll('[data-pk-fav]').forEach(function(b){b.classList.toggle('selected',b.dataset.pkFav===S.fav);var star=b.querySelector('.pk-set-fav');if(star)star.textContent=b.dataset.pkFav===S.fav?'\u2605':'';});
+ }
+ /* Star the favourite in team lists and pre-pick it as "your team" when it is offered. */
+ function applyFavToSelects(fireChange){
+   document.querySelectorAll('#teamA,#teamB').forEach(function(sel){
+     var changed=false;
+     sel.querySelectorAll('option').forEach(function(o){
+       var base=o.textContent.replace(/^\u2605\s*/,'');
+       var want=(o.value===S.fav)?'\u2605 '+base:base;
+       if(o.textContent!==want){o.textContent=want;changed=true;}
+     });
+     if(sel.id==='teamA'&&sel.value!==S.fav&&sel.querySelector('option[value="'+S.fav+'"]')){sel.value=S.fav;changed=true;}
+     if(changed&&fireChange!==false){try{sel.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+   });
+ }
+ function setFav(v){S.fav=v;save();markFavGrid();applyFavToSelects(true);}
+ function setCtrl(v){S.ctrl=v;save();applyCtrl();}
+ var grid=document.getElementById('pkFavTeams');
+ if(grid){TEAMS.forEach(function(t){
+   var b=document.createElement('button');b.type='button';b.className='pk-set-team';b.dataset.pkFav=t[0];
+   b.innerHTML='<span>'+t[2]+'</span><b>'+t[1]+'</b><span class="pk-set-fav"></span>';
+   b.addEventListener('click',function(){setFav(t[0]);});
+   grid.appendChild(b);
+ });}
+ document.querySelectorAll('[data-pk-ctrl]').forEach(function(b){b.addEventListener('click',function(){setCtrl(b.dataset.pkCtrl);});});
+ function openSettings(){var l=document.getElementById('pkLeagueSelect');if(l)l.hidden=true;markFavGrid();applyCtrl();var s=document.getElementById('pkSettings');if(s)s.hidden=false;}
+ function closeSettings(){var s=document.getElementById('pkSettings');if(s)s.hidden=true;var l=document.getElementById('pkLeagueSelect');if(l)l.hidden=false;applyFavToSelects(true);}
+ var openBtn=document.getElementById('pkSettingsBtn');if(openBtn)openBtn.addEventListener('click',openSettings);
+ var backBtn=document.getElementById('pkSettingsBack');if(backBtn)backBtn.addEventListener('click',closeSettings);
+ var doneBtn=document.getElementById('pkSettingsDone');if(doneBtn)doneBtn.addEventListener('click',closeSettings);
+ /* Team lists are rebuilt for each competition: re-apply the favourite star + pre-pick each time. */
+ document.querySelectorAll('#teamA,#teamB').forEach(function(sel){
+   new MutationObserver(function(){applyFavToSelects(true);}).observe(sel,{childList:true});
+ });
+ applyCtrl();markFavGrid();applyFavToSelects(true);
+ window.pkSettings={get:function(){return {fav:S.fav,ctrl:S.ctrl};},setFav:setFav,setController:setCtrl,applyFavToSelects:applyFavToSelects};
+})();
+</script>
 <script>
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});

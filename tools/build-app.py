@@ -106,6 +106,10 @@ def main() -> int:
     html = html.rstrip()
     html = html[: html.rfind("</body>")] + SW_REGISTER + "\n</html>\n"
     OUT.write_text(html, encoding="utf-8")
+    docs_out = ROOT / "docs" / "index.html"
+    if docs_out.parent.exists():
+        docs_out.write_text(html, encoding="utf-8")
+        print(f"build-app: wrote {docs_out.relative_to(ROOT)} ({len(html)} bytes)")
     print(f"build-app: wrote {OUT.relative_to(ROOT)} ({len(html)} bytes)")
     # Keep the service-worker cache version in lockstep with BUILD, so the in-page
     # "update ready" check can never be fooled by a stale cache number.
