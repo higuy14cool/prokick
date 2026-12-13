@@ -1435,7 +1435,7 @@ pkPenaltyEndButton.addEventListener('click',event=>{
 });
 pkPenaltyOverlay.appendChild(pkPenaltyEndButton);
 /* ---- match clock: two halves with stoppage time, extra time, then penalties ---- */
-const PK_HALF_SECONDS=120,PK_ET_SECONDS=60;
+let PK_HALF_SECONDS=120;const PK_ET_SECONDS=60;
 function pkClockFmt(sec){const t=Math.max(0,Math.floor(sec));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
 function pkAddedBox(){return document.getElementById('pkAddedBadge');}
 function pkClockPaint(){
@@ -1469,9 +1469,9 @@ function pkClockEndPeriod(){
  const c=pkClock,level=goalsA===goalsB,drawAllowed=!!(window.pkMatchContext&&window.pkMatchContext.allowDraw),practice=document.body.dataset.gameType==='penalties';
  let next='ft';
  if(c.key==='h1')next='h2';
- else if(c.key==='h2')next=(level&&!drawAllowed&&!practice&&pkTournamentCtx.active)?'et1':'ft';
+ else if(c.key==='h2')next=(level&&!drawAllowed&&!practice&&pkTournamentCtx.active)?(window.pkMatchContext?.extraTime===false?(window.pkMatchContext?.penalties===false?'ft':'pen'):'et1'):'ft';
  else if(c.key==='et1')next='et2';
- else next=level?'pen':'ft';
+ else next=level?(window.pkMatchContext?.penalties===false?'ft':'pen'):'ft';
  if(next==='ft'){
   c.frozen=true;c.ended=true;c.inAdded=false;c.added=0;pkClockPaint();
   running=false;matchEnded=true;
@@ -1775,6 +1775,7 @@ function pkTournamentTeam(key,cfg){
 }
 function pkTournamentEnd(){
   pkTournamentCtx.active=false;
+  PK_HALF_SECONDS=120;
   pkTournamentForfeit=null;
   const koCd=document.getElementById('pkKoCountdown');if(koCd)koCd.remove();
   window.pkMatchContext=null;
@@ -1841,6 +1842,9 @@ window.pkEngine={
         else{pkTournamentCtx.active=false;document.body.classList.remove('pk-match');}
       }
       pkTournamentCtx.active=true;
+      const activePkScreen=document.querySelector('.pk-screen:not([hidden])');
+      if(activePkScreen&&!pkTournamentCtx.root)pkTournamentCtx.root=activePkScreen.id;
+      PK_HALF_SECONDS=Math.max(30,Math.min(2700,(Number(opts.minutes)||4)*30));
       pkTournamentTeam('tourHome',opts.home);
       pkTournamentTeam('tourAway',opts.away);
       home='tourHome';away='tourAway';
@@ -1868,7 +1872,7 @@ window.pkEngine={
       reset();if(futsalMode){setFutsalCourtLines();setPitchModeVisuals();}
       if(window.pkApplyMatchChrome)window.pkApplyMatchChrome();
       updateTeams();
-      window.pkMatchContext={allowDraw:!!opts.allowDraw,tournament:!!opts.tournament};window.pkTournamentMatch=!!opts.tournament;
+      window.pkMatchContext={allowDraw:!!opts.allowDraw,tournament:!!opts.tournament,extraTime:opts.extraTime!==false,penalties:opts.penalties!==false};window.pkTournamentMatch=!!opts.tournament;
       let done=false,timer=null;
       function finish(result){
         if(done)return;done=true;clearInterval(timer);
