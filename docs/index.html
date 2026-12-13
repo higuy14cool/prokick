@@ -1906,9 +1906,16 @@ window.pkEngine={
         if(!pkTournamentCtx.active||done){koCdEl.remove();return;}
         koCdEl.textContent=koCdN>0?String(koCdN):'KICK OFF!';
         if(koCdN<0){koCdEl.remove();
-        /* Match Classic Match startup exactly: reset player/keeper positions and AI shape,
-           then trigger the normal start control only after the countdown finishes. */
-        const resetControl=document.getElementById('resetBtn');if(resetControl)resetControl.click();
+        /* Rebuild the live kickoff formation directly. Do not rely on a synthetic
+           Reset-button click: tournament overlays can intercept UI clicks. */
+        if(window.__pkHS&&window.pkSkipHandshake)window.pkSkipHandshake();
+        reset();
+        players.forEach(p=>{p.x=p.homeX;p.y=p.homeY;p.vx=0;p.vy=0;});
+        ball.x=W/2;ball.y=H/2;ball.vx=0;ball.vy=0;ball.zM=0;ball.vzM=0;
+        ball.owner=players.findIndex(p=>p.team===0&&p.n=== (home==='chicken'?9:10));
+        if(ball.owner<0)ball.owner=players.findIndex(p=>p.team===0&&p.n===7);
+        if(ball.owner>=0){lastTouchPlayerIndex=ball.owner;lastTouchTeam=0;}
+        updateTeams();
         document.getElementById('startBtn').click();return;}
         koCdN--;setTimeout(koCdTick,700);
       };
@@ -4475,7 +4482,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='110';
+  const BUILD='111';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
