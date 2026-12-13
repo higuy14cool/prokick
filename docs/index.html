@@ -3474,7 +3474,7 @@ async function playUserMatch(match,knockout,label){
   if(res.forfeit){
     // Quitting mid-match concedes: player 0, opponent 3, and the player's goals are wiped.
     // Knockout forfeits disqualify the manager outright; group forfeits are only a 0-3 loss.
-    return {forfeit:true, disqualified:!!knockout&&(match.a===state.selected||match.b===state.selected), sa:userIsHome?0:3, sb:userIsHome?3:0, penA:null, penB:null, winner:userIsHome?match.b:match.a};
+    return {forfeit:true, disqualified:!!knockout, sa:0, sb:3, penA:null, penB:null, winner:userIsHome?match.b:match.a};
   }
   const sa=userIsHome?res.sa:res.sb;
   const sb=userIsHome?res.sb:res.sa;
@@ -3482,7 +3482,8 @@ async function playUserMatch(match,knockout,label){
   if(res.penA!=null){
     penA=userIsHome?res.penA:res.penB;
     penB=userIsHome?res.penB:res.penA;
-    winner=penA>penB?match.a:match.b;
+    const userWon=(res.winner===0&&userIsHome)||(res.winner===1&&!userIsHome);
+    winner=userWon?state.selected:(match.a===state.selected?match.b:match.a);
   }else if(knockout&&sa!==sb){
     winner=sa>sb?match.a:match.b;
   }
@@ -3963,7 +3964,7 @@ async function playUserMatch(match,knockout,label){
   });
   if(!res)return null;
   if(res.forfeit){
-    return {forfeit:true,disqualified:!!knockout&&(match.a===state.selected||match.b===state.selected),sa:userIsHome?0:3,sb:userIsHome?3:0,penA:null,penB:null,winner:userIsHome?match.b:match.a};
+    return {forfeit:true,disqualified:!!knockout,sa:0,sb:3,penA:null,penB:null,winner:userIsHome?match.b:match.a};
   }
   /* the engine always has the user as its home side, so res.sa / res.penA belong to the user */
   const sa=userIsHome?res.sa:res.sb;
@@ -3972,7 +3973,8 @@ async function playUserMatch(match,knockout,label){
   if(res.penA!=null){
     penA=userIsHome?res.penA:res.penB;
     penB=userIsHome?res.penB:res.penA;
-    winner=res.penA>res.penB?userTeam.id:oppTeam.id;
+    const userWon=(res.winner===0&&userIsHome)||(res.winner===1&&!userIsHome);
+    winner=userWon?userTeam.id:oppTeam.id;
   }else if(res.sa!==res.sb){
     winner=res.sa>res.sb?userTeam.id:oppTeam.id;
   }
@@ -4469,7 +4471,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='105';
+  const BUILD='109';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
