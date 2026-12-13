@@ -1905,7 +1905,11 @@ window.pkEngine={
       const koCdTick=()=>{
         if(!pkTournamentCtx.active||done){koCdEl.remove();return;}
         koCdEl.textContent=koCdN>0?String(koCdN):'KICK OFF!';
-        if(koCdN<0){koCdEl.remove();document.getElementById('startBtn').click();return;}
+        if(koCdN<0){koCdEl.remove();
+        /* Match Classic Match startup exactly: reset player/keeper positions and AI shape,
+           then trigger the normal start control only after the countdown finishes. */
+        const resetControl=document.getElementById('resetBtn');if(resetControl)resetControl.click();
+        document.getElementById('startBtn').click();return;}
         koCdN--;setTimeout(koCdTick,700);
       };
       koCdTick();};if(window.pkHandshake){window.pkHandshake(__pkKoStart);}else{__pkKoStart();}
@@ -4471,7 +4475,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='109';
+  const BUILD='110';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
