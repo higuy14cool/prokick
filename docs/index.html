@@ -1850,7 +1850,7 @@ window.pkEngine={
       home='tourHome';away='tourAway';
       /* 2v2 ties (the 2s Tournament) run on the green two-a-side court with the 1:30 clock. */
       futsalMode=!!opts.twoVTwo;pkTwoVTwo=!!opts.twoVTwo;pkFutsalStopClock=!!opts.stopClock;
-      document.body.dataset.playerMode='1';
+      document.body.dataset.playerMode=opts.playerMode==='2'?'2':'1';
       document.body.dataset.gameType=futsalMode?'futsal':'classic';
       document.body.classList.toggle('pk-futsal-mode',futsalMode);
       document.body.classList.remove('pk-setup');
@@ -4739,7 +4739,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   }
  }
  const participants=()=>S.humanIds.concat(S.computerIds).map(id=>S.teams.find(t=>t.id===id)).filter(Boolean);
- function fixture(a,b,stageName,allowDraw){return {id:'M'+(S.fixtures.length+1),a,b,stage:stageName,allowDraw:!!allowDraw,result:null,played:false};}
+ function fixture(a,b,stageName,allowDraw){const h=S.humanIds[0],h2=S.humanIds[1];if(b&&b.id===h&&a.id!==h)[a,b]=[b,a];else if(b&&a.id===h2&&b.id===h)[a,b]=[b,a];return {id:'M'+(S.fixtures.length+1),a,b,stage:stageName,allowDraw:!!allowDraw,result:null,played:false};}
  function roundRobin(teams,label,allowDraw){const out=[];for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++)out.push(fixture(teams[i],teams[j],label,allowDraw));return out;}
  function buildSchedule(){
   S.fixtures=[];S.groupsBuilt=false;const ts=participants();
@@ -4754,7 +4754,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   let layer=teams.slice(),round=1;
   while(layer.length>1){const next=[];for(let i=0;i<layer.length;i+=2){if(!layer[i+1]){next.push(layer[i]);continue;}const f=fixture(layer[i],layer[i+1],label+' · Round '+round,false);S.fixtures.push(f);next.push({name:'Winner of '+f.id,sourceId:f.id,color:'#4ade80',placeholder:true});}layer=next;round++;}
  }
- function resolveFixture(f){if(f.a?.placeholder){const src=S.fixtures.find(x=>x.id===f.a.sourceId);f.a=src?.result?.winner||null;}if(f.b?.placeholder){const src=S.fixtures.find(x=>x.id===f.b.sourceId);f.b=src?.result?.winner||null;}return !!(f.a&&!f.a.placeholder&&f.b&&!f.b.placeholder);}
+ function resolveFixture(f){if(f.a?.placeholder){const src=S.fixtures.find(x=>x.id===f.a.sourceId);if(src?.played)f.a=src.result?.winner||null;}if(f.b?.placeholder){const src=S.fixtures.find(x=>x.id===f.b.sourceId);if(src?.played)f.b=src.result?.winner||null;}return !!(f.a&&!f.a.placeholder&&f.b&&!f.b.placeholder);}
  function buildPlayoffs(){
   const groups={};S.fixtures.filter(f=>f.stage.startsWith('Group ')).forEach(f=>{const g=f.stage;groups[g]??=[];[f.a,f.b].forEach(t=>{if(t&&!groups[g].some(x=>x.id===t.id))groups[g].push(t);});});
   const ranks=[];Object.entries(groups).forEach(([g,ts])=>{const table=ts.map(t=>({team:t,pts:0,gf:0,ga:0}));S.fixtures.filter(f=>f.stage===g&&f.played).forEach(f=>{const a=table.find(x=>x.team.id===f.a.id),b=table.find(x=>x.team.id===f.b.id),r=f.result;if(!a||!b)return;a.gf+=r.sa;a.ga+=r.sb;b.gf+=r.sb;b.ga+=r.sa;if(r.winner===f.a)a.pts+=3;else if(r.winner===f.b)b.pts+=3;else{a.pts++;b.pts++;}});table.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);ranks.push(...table.slice(0,Math.min(S.advance,table.length)).map(x=>x.team));});
@@ -4764,9 +4764,11 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
  function clubConfig(t){return {name:t.name,color:t.color,dark:t.color,crest:t.logo||'⚽',short:t.name.replace(/[^A-Z0-9]/gi,'').slice(0,3).toUpperCase()};}
  async function playMatch(id){
   const f=S.fixtures.find(x=>x.id===id);if(!f||f.played||!resolveFixture(f))return;
+  const humanA=S.humanIds.includes(f.a.id),humanB=S.humanIds.includes(f.b.id);
+  if(!humanA&&!humanB){const sa=Math.floor(Math.random()*4),sb=Math.floor(Math.random()*4);f.result={sa,sb,winner:sa===sb?null:(sa>sb?f.a:f.b),simulated:true};f.played=true;if(S.groupsBuilt&&!S.fixtures.filter(x=>x.stage.startsWith('Group ')).some(x=>!x.played))buildPlayoffs();dashboard();return;}
   if(!window.pkEngine?.start){alert('The ProKick match engine is not ready.');return;}
   const btn=$('pccPlay-'+id);if(btn){btn.disabled=true;btn.textContent='MATCH RUNNING';}
-  const result=await window.pkEngine.start({home:clubConfig(f.a),away:clubConfig(f.b),competition:S.name.toUpperCase(),tournament:true,allowDraw:f.allowDraw,minutes:S.minutes,extraTime:S.extra,penalties:S.pens});
+  const result=await window.pkEngine.start({home:clubConfig(f.a),away:clubConfig(f.b),competition:S.name.toUpperCase(),tournament:true,allowDraw:f.allowDraw,minutes:S.minutes,extraTime:S.extra,penalties:S.pens,playerMode:humanA&&humanB?'2':'1'});
   if(result){let winner=result.winner===0?f.a:result.winner===1?f.b:null;if(!winner&&result.sa!==result.sb)winner=result.sa>result.sb?f.a:f.b;f.result={sa:result.sa??0,sb:result.sb??0,winner,penA:result.penA,penB:result.penB,forfeit:!!result.forfeit};f.played=true;}
   if(S.groupsBuilt&&!S.fixtures.filter(x=>x.stage.startsWith('Group ')).some(x=>!x.played)){buildPlayoffs();}
   dashboard();
