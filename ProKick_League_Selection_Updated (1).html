@@ -3797,7 +3797,7 @@ function standings(g){
 function finishGroup(){
   const g=state.group;
   g.done=true;
-  if(season)finishSeason();
+  if(season)finishSeason();else renderStage();
 }
 /* Season: no knockout — the club top of the table takes the title. */
 function finishSeason(){
@@ -4462,7 +4462,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='114';
+  const BUILD='115';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;

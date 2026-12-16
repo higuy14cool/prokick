@@ -3179,7 +3179,7 @@ function startTournament(){
   GROUPS.forEach(g=>{
     const grp=makeGroup(g,groups[g],g===state.group?me:null);
     state.groups[g]=grp;
-    if(g!==state.group)playGroupSilent(grp);
+    /* other groups stay unplayed: the player can play or simulate every match */
   });
   $('axpSetup').hidden=true;$('axpStage').hidden=false;
   renderStage();
@@ -3194,10 +3194,10 @@ function groupCard(g){
   }).join('');
   const games=g.matches.map((m,idx)=>{
     const A=byId(m.a),B=byId(m.b);
-    const involve=!m.played&&!g.done&&(m.a===g.meId||m.b===g.meId);
+    const involve=!m.played&&!g.done;
     const line='<div class="axp-fixture"><span class="axp-dot" style="background:'+A.color+';color:'+A.color+'"></span><span>'+A.short+'</span><span style="color:#5f8270">v</span><span class="axp-dot" style="background:'+B.color+';color:'+B.color+'"></span><span>'+B.short+'</span>'+
       (m.played?'<span class="axp-score">'+m.sa+' – '+m.sb+'</span>':'<span class="axp-score axp-pending">TO PLAY</span>')+'</div>';
-    return line+(involve?'<button type="button" class="axp-playbtn" data-gmatch="'+g.id+':'+idx+'">▶ PLAY · '+A.short+' vs '+B.short+'</button>':'');
+    return line+(involve?'<button type="button" class="axp-playbtn" data-gmatch="'+g.id+':'+idx+'">▶ PLAY · '+A.short+' vs '+B.short+'</button><button type="button" class="axp-simbtn" data-gmatchsim="'+g.id+':'+idx+'">SIMULATE</button>':'');
   }).join('');
   return '<div class="axp-group'+(g.meId?' axp-mine':'')+(g.done?' axp-done':'')+'">'+
     '<div class="axp-grouphead"><b>GROUP '+g.id+'</b><span class="axp-pill">'+(g.meId?'YOUR GROUP':(g.done?'COMPLETE':'IN PROGRESS'))+'</span></div>'+
@@ -3212,7 +3212,7 @@ function renderGroupStage(){
   if(allDone){
     html+='<div class="axp-continue"><button type="button" data-axp="to-qf">GO TO QUARTER-FINALS →</button></div>';
   }else{
-    html+='<p class="axp-note">Play your two group matches to complete the group stage. Draws are allowed here — no shootouts.</p>';
+    html+='<p class="axp-note">Play every group match yourself like a classic match, or tap SIMULATE on any tie. Draws are allowed here — a level score stands, no shootout.</p>';
   }
   $('axpStageBody').innerHTML=html;
   $('axpStageChip').textContent='GROUP STAGE';
@@ -3248,7 +3248,7 @@ function koMatchCard(m,ri,mi){
     const tpPending=state.rounds[ri].short==='F'&&state.rounds.some(r=>r.short==='TP'&&r.matches.some(x=>!x.played));
     foot=tpPending
       ? '<div class="axp-matchfoot"><span class="axp-hint">THIRD-PLACE PLAYOFF FIRST</span></div>'
-      : '<div class="axp-matchfoot"><button type="button" class="axp-simbtn" data-kmatch="'+ri+':'+mi+'">'+(mine?'▶ PLAY MATCH':'SIMULATE')+'</button></div>';
+      : '<div class="axp-matchfoot"><button type="button" class="axp-simbtn" data-kmatch="'+ri+':'+mi+'">▶ PLAY MATCH</button>'+(mine?'':'<button type="button" class="axp-simbtn" data-kmatchsim="'+ri+':'+mi+'">SIMULATE</button>')+'</div>';
   }else{
     foot='<div class="axp-matchfoot"><span class="axp-hint">'+(m.dq?'DISQUALIFIED · FORFEIT 0–3':(m.penA!=null?'WON ON PENALTIES':'FULL TIME'))+(m.winner?' · '+byId(m.winner).name+(state.rounds[ri]&&state.rounds[ri].short==='F'?' WIN THE CUP':' ADVANCE'):'')+'</span></div>';
   }
@@ -3282,7 +3282,7 @@ function renderKnockout(){
     '<p class="axp-sub">Every knockout tie must produce a winner. Level after extra time goes to a penalty shootout.</p>'+
     koBracketHTML();
   if(round&&round.matches.some(m=>!m.played)){
-    html+='<p class="axp-note">Press SIMULATE on any tie to play it out. The next round opens once every tie in this round is done.</p>';
+    html+='<p class="axp-note">Press PLAY MATCH on any tie to play it yourself — you control one side, just like a classic match. Level after extra time goes to a penalty shootout. Or tap SIMULATE to play it out instantly.</p>';
   }
   $('axpStageBody').innerHTML=html;
   $('axpStageChip').textContent=round?round.name.toUpperCase():'KNOCKOUTS';
@@ -3486,7 +3486,7 @@ async function playUserMatch(match,knockout,label){
   if(res.forfeit){
     // Quitting mid-match concedes: player 0, opponent 3, and the player's goals are wiped.
     // Knockout forfeits disqualify the manager outright; group forfeits are only a 0-3 loss.
-    return {forfeit:true, disqualified:!!knockout, sa:0, sb:3, penA:null, penB:null, winner:userIsHome?match.b:match.a};
+    return {forfeit:true, disqualified:!!knockout&&(match.a===state.selected||match.b===state.selected), sa:userIsHome?0:3, sb:userIsHome?3:0, penA:null, penB:null, winner:userIsHome?match.b:match.a};
   }
   const sa=userIsHome?res.sa:res.sb;
   const sb=userIsHome?res.sb:res.sa;
@@ -3494,8 +3494,7 @@ async function playUserMatch(match,knockout,label){
   if(res.penA!=null){
     penA=userIsHome?res.penA:res.penB;
     penB=userIsHome?res.penB:res.penA;
-    const userWon=(res.winner===0&&userIsHome)||(res.winner===1&&!userIsHome);
-    winner=userWon?state.selected:(match.a===state.selected?match.b:match.a);
+    winner=penA>penB?match.a:match.b;
   }else if(knockout&&sa!==sb){
     winner=sa>sb?match.a:match.b;
   }
@@ -3508,6 +3507,13 @@ async function playUserMatch(match,knockout,label){
   }
   return {sa,sb,penA,penB,winner};
 }
+function simGroupMatch(gid,idx){
+  const g=state.groups[gid];const m=g&&g.matches[idx];
+  if(!g||!m||m.played||g.done)return;
+  const [sa,sb]=simScore(byId(m.a),byId(m.b));m.sa=sa;m.sb=sb;m.played=true;
+  if(g.matches.every(x=>x.played))g.done=true;
+  renderStage();
+}
 async function playGroupMatch(gid,idx){
   if(state.busy)return;
   const g=state.groups[gid];const m=g&&g.matches[idx];
@@ -3519,12 +3525,7 @@ async function playGroupMatch(gid,idx){
     const res=await playUserMatch(m,false,'GROUP '+gid);
     if(res){
       m.sa=res.sa;m.sb=res.sb;m.played=true;
-      const um=g.matches.filter(x=>x.a===g.meId||x.b===g.meId);
-      if(um.every(x=>x.played)){
-        const third=g.matches.find(x=>!x.played);
-        if(third){const [sa,sb]=simScore(byId(third.a),byId(third.b));third.sa=sa;third.sb=sb;third.played=true;}
-        g.done=true;
-      }
+      if(g.matches.every(x=>x.played))g.done=true;
     }
   }catch(err){
     // A failure inside the match engine must never leave the tournament locked.
@@ -3557,8 +3558,9 @@ async function playKo(ri,mi){
   }
   if(res){
     m.sa=res.sa;m.sb=res.sb;m.penA=res.penA;m.penB=res.penB;m.winner=res.winner;m.played=true;
-    if(res.disqualified){m.dq=true;state.disqualified=true;}
-    if(res.winner&&res.winner!==state.selected)state.out=true;
+    const mine=m.a===state.selected||m.b===state.selected;
+    if(mine&&res.disqualified){m.dq=true;state.disqualified=true;}
+    if(mine&&res.winner&&res.winner!==state.selected)state.out=true;
     state.busy=false;
     afterMatch();
     if(state.phase!=='done')state.out=!pkUserInPlay();
@@ -3710,8 +3712,12 @@ function openApex(){
 
 /* ---------- EVENTS ---------- */
 function handleStageClick(e){
+  const gms=e.target.closest('[data-gmatchsim]');
+  if(gms){const parts=gms.dataset.gmatchsim.split(':');simGroupMatch(parts[0],parseInt(parts[1],10));return;}
   const gm=e.target.closest('[data-gmatch]');
   if(gm){const parts=gm.dataset.gmatch.split(':');playGroupMatch(parts[0],parseInt(parts[1],10));return;}
+  const kms=e.target.closest('[data-kmatchsim]');
+  if(kms){const parts=kms.dataset.kmatchsim.split(':').map(Number);const m=state.rounds[parts[0]]&&state.rounds[parts[0]].matches[parts[1]];if(m&&!m.played){simulateKo(m);afterMatch();}return;}
   const km=e.target.closest('[data-kmatch]');
   if(km){
     const parts=km.dataset.kmatch.split(':').map(Number);
@@ -3722,8 +3728,7 @@ function handleStageClick(e){
       if(window.pkToast)window.pkToast('PLAY THE THIRD-PLACE PLAYOFF FIRST');
       return;
     }
-    if(m.a===state.selected||m.b===state.selected)playKo(ri,mi);
-    else{simulateKo(m);afterMatch();}
+    playKo(ri,mi);
     return;
   }
   const axp=e.target.closest('[data-axp]');
@@ -3824,7 +3829,7 @@ function standings(g){
 function finishGroup(){
   const g=state.group;
   g.done=true;
-  if(season)finishSeason();
+  if(season)finishSeason();else renderStage();
 }
 /* Season: no knockout — the club top of the table takes the title. */
 function finishSeason(){
@@ -3859,8 +3864,8 @@ function tableHTML(g){
 function renderGroup(){
   const g=state.group;
   const games=g.matches.map((m,idx)=>{
-    const mine=!m.played&&!g.done&&(m.a===g.meId||m.b===g.meId);
-    return matchLine(m)+(mine?'<button type="button" class="axp-playbtn" data-tour="playg:'+idx+'">▶ PLAY · '+byId(m.a).short+' vs '+byId(m.b).short+'</button>':'');
+    const mine=!m.played&&!g.done;
+    return matchLine(m)+(mine?'<button type="button" class="axp-playbtn" data-tour="playg:'+idx+'">▶ PLAY · '+byId(m.a).short+' vs '+byId(m.b).short+'</button><button type="button" class="axp-simbtn" data-tour="simg:'+idx+'">SIMULATE</button>':'');
   }).join('');
   let html='<div class="axp-eyebrow">'+(season?'BAZEL LEAGUE · MATCHDAY':'GROUP STAGE · MATCHDAY')+'</div>'+
     '<h1 class="axp-title">'+(season?'Road to the title':'Road to the final')+'</h1>'+
@@ -3885,7 +3890,7 @@ function finalCard(){
   const mine=!m.played&&(m.a===state.selected||m.b===state.selected);
   const foot='<div class="axp-matchfoot">'+(m.played?
       '<span class="axp-hint">'+(m.penA!=null?'WON ON PENALTIES':'FULL TIME')+'</span>':
-      '<button type="button" class="axp-simbtn" data-tour="'+(mine?'playf':'simf')+'">'+(mine?'▶ PLAY MATCH':'SIMULATE')+'</button>')+'</div>';
+      '<button type="button" class="axp-simbtn" data-tour="playf">▶ PLAY MATCH</button>'+(mine?'':'<button type="button" class="axp-simbtn" data-tour="simf">SIMULATE</button>'))+'</div>';
   return '<div class="axp-bracket"><div class="axp-round"><div class="axp-roundhead">FINAL</div>'+
     '<div class="axp-match'+(m.played?' axp-finished':'')+'">'+row(A,scA,m.winner===m.a)+row(B,scB,m.winner===m.b)+foot+'</div></div></div>';
 }
@@ -3941,7 +3946,7 @@ function goToFinal(){
   state.fin=mkMatch(s[0].id,s[1].id);
   state.phase='final';
   renderStage();
-  if(state.out)setTimeout(()=>{if(state.phase==='final'&&state.fin&&!state.fin.played)simulateFinal();},900);
+  /* final stays unplayed until the player chooses PLAY MATCH or SIMULATE */
 }
 function simulateFinal(){
   const m=state.fin;
@@ -3976,7 +3981,7 @@ async function playUserMatch(match,knockout,label){
   });
   if(!res)return null;
   if(res.forfeit){
-    return {forfeit:true,disqualified:!!knockout,sa:0,sb:3,penA:null,penB:null,winner:userIsHome?match.b:match.a};
+    return {forfeit:true,disqualified:!!knockout&&(match.a===state.selected||match.b===state.selected),sa:userIsHome?0:3,sb:userIsHome?3:0,penA:null,penB:null,winner:userIsHome?match.b:match.a};
   }
   /* the engine always has the user as its home side, so res.sa / res.penA belong to the user */
   const sa=userIsHome?res.sa:res.sb;
@@ -3985,8 +3990,7 @@ async function playUserMatch(match,knockout,label){
   if(res.penA!=null){
     penA=userIsHome?res.penA:res.penB;
     penB=userIsHome?res.penB:res.penA;
-    const userWon=(res.winner===0&&userIsHome)||(res.winner===1&&!userIsHome);
-    winner=userWon?userTeam.id:oppTeam.id;
+    winner=res.penA>res.penB?userTeam.id:oppTeam.id;
   }else if(res.sa!==res.sb){
     winner=res.sa>res.sb?userTeam.id:oppTeam.id;
   }
@@ -3996,6 +4000,12 @@ async function playUserMatch(match,knockout,label){
     winner=p.sa>p.sb?match.a:match.b;
   }
   return {sa,sb,penA,penB,winner};
+}
+function simGroupMatch(idx){
+  const g=state.group,m=g&&g.matches[idx];
+  if(!g||!m||m.played||g.done||state.busy)return;
+  const [sa,sb]=simScore(byId(m.a),byId(m.b));m.sa=sa;m.sb=sb;m.played=true;
+  if(g.matches.every(x=>x.played))finishGroup();else renderStage();
 }
 async function playGroupMatch(idx){
   if(state.busy)return;
@@ -4010,8 +4020,7 @@ async function playGroupMatch(idx){
     const res=await playUserMatch(m,false,'GROUP STAGE');
     if(res){
       m.sa=res.sa;m.sb=res.sb;m.played=true;
-      const mine=g.matches.filter(x=>x.a===g.meId||x.b===g.meId);
-      if(mine.every(x=>x.played))finishGroup();
+      if(g.matches.every(x=>x.played))finishGroup();
     }
   }catch(err){
     state.busy=false;renderStage();
@@ -4040,8 +4049,9 @@ async function playFinal(){
   state.busy=false;
   if(!res)return;
   m.sa=res.sa;m.sb=res.sb;m.penA=res.penA;m.penB=res.penB;m.winner=res.winner;m.played=true;
-  if(res.disqualified){m.dq=true;state.disqualified=true;state.out=true;}
-  if(res.winner&&res.winner!==state.selected)state.out=true;
+  const mine=m.a===state.selected||m.b===state.selected;
+  if(mine&&res.disqualified){m.dq=true;state.disqualified=true;state.out=true;}
+  if(mine&&res.winner&&res.winner!==state.selected)state.out=true;
   finishTournament();
 }
 
@@ -4175,6 +4185,7 @@ function handleStageClick(e){
   const parts=b.dataset.tour.split(':');
   const act=parts[0];
   if(act==='playg')playGroupMatch(parseInt(parts[1],10));
+  else if(act==='simg')simGroupMatch(parseInt(parts[1],10));
   else if(act==='to-final')goToFinal();
   else if(act==='playf')playFinal();
   else if(act==='simf')simulateFinal();
@@ -4483,7 +4494,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='114';
+  const BUILD='115';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
