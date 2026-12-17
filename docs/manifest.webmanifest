@@ -1,7 +1,7 @@
 {
-  "name": "ProKick",
-  "short_name": "ProKick",
-  "description": "Free browser football game: Classic Match, Futsal, Penalties, 2v2 and the Apex Cup tournament.",
+  "name": "Dearborn ProKick",
+  "short_name": "Dearborn ProKick",
+  "description": "Dearborn ProKick - free browser football game: Classic Match, Futsal, Penalties, 2v2 and the Apex Cup tournament.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
