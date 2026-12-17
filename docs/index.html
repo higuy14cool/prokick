@@ -3197,7 +3197,7 @@ function groupCard(g){
     const involve=!m.played&&!g.done&&(m.a===g.meId||m.b===g.meId);
     const line='<div class="axp-fixture"><span class="axp-dot" style="background:'+A.color+';color:'+A.color+'"></span><span>'+A.short+'</span><span style="color:#5f8270">v</span><span class="axp-dot" style="background:'+B.color+';color:'+B.color+'"></span><span>'+B.short+'</span>'+
       (m.played?'<span class="axp-score">'+m.sa+' – '+m.sb+'</span>':'<span class="axp-score axp-pending">TO PLAY</span>')+'</div>';
-    return line+(involve?'<button type="button" class="axp-playbtn" data-gmatch="'+g.id+':'+idx+'">▶ PLAY · '+A.short+' vs '+B.short+'</button><button type="button" class="axp-simbtn" data-gmatchsim="'+g.id+':'+idx+'">SIMULATE</button>':'');
+    return line+(involve?'<button type="button" class="axp-playbtn" data-gmatch="'+g.id+':'+idx+'">▶ PLAY · '+A.short+' vs '+B.short+'</button>':'');
   }).join('');
   return '<div class="axp-group'+(g.meId?' axp-mine':'')+(g.done?' axp-done':'')+'">'+
     '<div class="axp-grouphead"><b>GROUP '+g.id+'</b><span class="axp-pill">'+(g.meId?'YOUR GROUP':(g.done?'COMPLETE':'IN PROGRESS'))+'</span></div>'+
@@ -3282,7 +3282,7 @@ function renderKnockout(){
     '<p class="axp-sub">Every knockout tie must produce a winner. Level after extra time goes to a penalty shootout.</p>'+
     koBracketHTML();
   if(round&&round.matches.some(m=>!m.played)){
-    html+='<p class="axp-note">Press PLAY MATCH on any tie to play it yourself — you control one side, just like a classic match. Level after extra time goes to a penalty shootout. Or tap SIMULATE to play it out instantly.</p>';
+    html+='<p class="axp-note">Press PLAY MATCH on your tie to play it yourself — you control one side, just like a classic match. Level after extra time goes to a penalty shootout. Tap SIMULATE on the other ties to play them out instantly.</p>';
   }
   $('axpStageBody').innerHTML=html;
   $('axpStageChip').textContent=round?round.name.toUpperCase():'KNOCKOUTS';
@@ -3872,7 +3872,7 @@ function renderGroup(){
   const g=state.group;
   const games=g.matches.map((m,idx)=>{
     const mine=!m.played&&!g.done&&(m.a===g.meId||m.b===g.meId);
-    return matchLine(m)+(mine?'<button type="button" class="axp-playbtn" data-tour="playg:'+idx+'">▶ PLAY · '+byId(m.a).short+' vs '+byId(m.b).short+'</button><button type="button" class="axp-simbtn" data-tour="simg:'+idx+'">SIMULATE</button>':'');
+    return matchLine(m)+(mine?'<button type="button" class="axp-playbtn" data-tour="playg:'+idx+'">▶ PLAY · '+byId(m.a).short+' vs '+byId(m.b).short+'</button>':'');
   }).join('');
   let html='<div class="axp-eyebrow">'+(season?'BAZEL LEAGUE · MATCHDAY':'GROUP STAGE · MATCHDAY')+'</div>'+
     '<h1 class="axp-title">'+(season?'Road to the title':'Road to the final')+'</h1>'+
@@ -4509,7 +4509,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='116';
+  const BUILD='117';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
