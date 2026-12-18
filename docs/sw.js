@@ -1,5 +1,5 @@
 // ProKick offline cache. Bump CACHE when index.html changes.
-const CACHE = 'prokick-v125';
+const CACHE = 'prokick-v126';
 const ASSETS = [
   './',
   './index.html',
