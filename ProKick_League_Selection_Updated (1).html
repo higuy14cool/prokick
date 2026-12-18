@@ -148,7 +148,7 @@
 </section>
 <section id="pkGameTypes" class="pk-screen" hidden><button id="pkGameTypesBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">CHOOSE YOUR GAME</div><h1>Pick a game mode</h1><p>Choose how you want to play ProKick.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkClassicMatch"><span>🏟️</span><b>Classic Match</b><small>Play a full soccer match</small></button><button class="pk-mode" id="pkFutsal"><span>⚡</span><b>Futsal</b><small>Fast indoor soccer</small></button><button class="pk-mode" id="pkPenalties"><span>🥅</span><b>Penalties</b><small>Test your penalty skills</small></button></div></section>
 <section id="pkModes" class="pk-screen" hidden><button id="pkModesBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">CHOOSE YOUR MATCH</div><h1>How do you want to play?</h1><div class="pk-modecards"><button class="pk-mode selected" data-mode="1"><span>🧤</span><b>1 Player</b><small>Play against the computer</small></button><button class="pk-mode" data-mode="2"><span>🎮</span><b>2 Players</b><small>Play with a friend</small></button></div><button id="pkContinue" class="pk-bigbtn">CONTINUE →</button></section>
-<section id="pkOtherOptions" class="pk-screen" hidden><button id="pkOtherBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">OTHER</div><h1>Choose your match</h1><p>Friendly matches with any club, or a two-a-side tournament.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkFriendlyMatch" type="button"><span>🤝</span><b>Friendly Match</b><small>Classic Match, Futsal, or Penalties · all 13 clubs</small></button><button class="pk-mode" id="pkTwosTournament" type="button"><span>👥</span><b>2s Tournament</b><small>Elks, FC Chicken Wings and Argens · every tie 2v2 · drawn final goes to penalties</small></button></div></section>
+<section id="pkOtherOptions" class="pk-screen" hidden><button id="pkOtherBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">OTHER</div><h1>Choose your match</h1><p>Friendly matches with any club, or a two-a-side tournament.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkFriendlyMatch" type="button"><span>🤝</span><b>Friendly Match</b><small>Classic Match, Futsal, or Penalties · all 13 clubs</small></button><button class="pk-mode" id="pkTwosTournament" type="button"><span>👥</span><b>2s Tournament</b><small>Elks, FC Chicken Wings and Argens · every tie 2v2 · drawn final goes to penalties</small></button><button class="pk-mode pk-coming-soon" id="pkChampionsTournament" type="button" disabled aria-disabled="true"><span>👑</span><b>The Champions Tournament</b><small>Coming Soon</small></button></div></section>
 <section id="pkBazelOptions" class="pk-screen" hidden><button id="pkBazelBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">BAZEL LEAGUE</div><h1>Choose your competition</h1><p>Bazel League teams: FC Chicken Wings, Dragonwolves FC, Bears FC.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkSeasonMatch" type="button"><span>📅</span><b>Season</b><small>League season — most points wins</small></button><button class="pk-mode" id="pkBazelTournament" type="button"><span>🏆</span><b>Bazel Tournament</b><small>Group stage, then the final</small></button></div></section>
 <section id="pkSetup" class="pk-screen" hidden><button id="pkBack" class="pk-back pk-corner-back">← Go Back</button><button id="pkSetupStartMatch" class="pk-mode-start">▶ START MATCH</button><div class="pk-eyebrow">MATCH DAY</div><h1>Set up your match</h1><p>Pick your teams, then kick off.</p><div id="pkSetupPanel"></div><button id="pkStart" class="pk-bigbtn">START GAME ⚽</button></section>
 <section id="pkCountdown" class="pk-countdown" hidden><div class="pk-eyebrow">GET READY</div><div id="pkCountNum">3</div><p>Kick-off is coming...</p></section>
@@ -2449,6 +2449,9 @@ body[data-player-mode="2"].pk-match .field-wrap .gamepad .joystick-wrap{
 #pkOtherOptions .pk-game-type-cards,#pkBazelOptions .pk-game-type-cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%)}
 #pkOtherOptions .pk-mode,#pkBazelOptions .pk-mode{min-height:190px}
 #pkOtherOptions .pk-mode span,#pkBazelOptions .pk-mode span{font-size:42px}
+#pkOtherOptions .pk-mode[disabled]{opacity:.72;cursor:default;filter:saturate(.75)}
+#pkOtherOptions .pk-mode[disabled]:hover{transform:none;border-color:#315840}
+#pkOtherOptions .pk-coming-soon small{display:inline-block;margin-top:6px;padding:4px 9px;border:1px solid #fbbf2477;border-radius:999px;background:#fbbf2418;color:#fde68a;font-size:10px;font-weight:1000;letter-spacing:1.2px;text-transform:uppercase}
 @media(max-width:650px){#pkOtherOptions .pk-game-type-cards,#pkBazelOptions .pk-game-type-cards{grid-template-columns:1fr}#pkOtherOptions .pk-mode,#pkBazelOptions .pk-mode{min-height:115px}}
 </style>
 <style>
@@ -4478,7 +4481,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='119';
+  const BUILD='120';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
