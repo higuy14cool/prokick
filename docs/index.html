@@ -2478,8 +2478,10 @@ body[data-player-mode="2"].pk-match .field-wrap .gamepad .joystick-wrap{
 (()=>{const start=document.getElementById('pkSetupStartMatch'),modal=document.getElementById('pkDifficultyModal'),continueBtn=document.getElementById('pkDifficultyContinue'),cancel=document.getElementById('pkDifficultyCancel');if(!start||!modal)return;let difficulty='easy';const options=[...modal.querySelectorAll('.pk-difficulty-option')];options.forEach(btn=>btn.addEventListener('click',()=>{difficulty=btn.dataset.difficulty;options.forEach(item=>item.classList.toggle('selected',item===btn));}));start.addEventListener('click',e=>{if(document.body.dataset.playerMode==='2')return;e.preventDefault();e.stopImmediatePropagation();modal.hidden=false;},{capture:true});cancel.addEventListener('click',()=>{modal.hidden=true});continueBtn.addEventListener('click',()=>{window.pkDifficulty=difficulty;modal.hidden=true;document.getElementById('pkStart').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true;});})();
 </script>
 <style>
-#pkOtherOptions .pk-game-type-cards,#pkBazelOptions .pk-game-type-cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%)}
+#pkOtherOptions .pk-game-type-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(1280px,100%);gap:16px}
+#pkBazelOptions .pk-game-type-cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%)}
 #pkOtherOptions .pk-mode,#pkBazelOptions .pk-mode{min-height:190px}
+#pkOtherOptions .pk-mode{width:auto;padding-left:14px;padding-right:14px}
 #pkOtherOptions .pk-mode span,#pkBazelOptions .pk-mode span{font-size:42px}
 #pkOtherOptions .pk-mode[disabled]{opacity:.72;cursor:default;filter:saturate(.75)}
 #pkOtherOptions .pk-mode[disabled]:hover{transform:none;border-color:#315840}
@@ -4514,7 +4516,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='122';
+  const BUILD='123';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
