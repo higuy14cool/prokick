@@ -4329,7 +4329,7 @@ function renderDoneCh(){
   let note='';
   if(state.selected===state.champion)note='';
   else if(third&&third.id===state.selected)note='You won the third-place match — 3rd place is yours.';
-  else if(state.disqualified)note='You forfeited a knockout tie and were disqualified from the tournament.';
+  else if(state.disqualified)note='You forfeited a knockout tie and finished outside the top three.';
   else if(state.out)note='You were knocked out of this tournament.';
   let html='<div class="axp-eyebrow">TOURNAMENT COMPLETE</div><h1 class="axp-title">'+champ.name+'</h1>'+
     '<p class="axp-sub">'+cfg.champSub+'</p>'+
@@ -4364,13 +4364,7 @@ function afterChMatch(){
     const losers=sf.matches.map(m=>m.winner?(m.winner===m.a?m.b:m.a):m.b);
     const tp={name:'Third-Place Match',short:'TP',matches:[mkMatch(losers[0],losers[1])]};
     const fin={name:'Final',short:'F',matches:[mkMatch(winners[0],winners[1])]};
-    /* A knockout forfeit disqualifies the player; they cannot play for third place. */
-    if(state.disqualified){
-      const tpm=tp.matches[0];
-      if(tpm.a===state.selected){tpm.sa=0;tpm.sb=3;tpm.winner=tpm.b;}
-      else if(tpm.b===state.selected){tpm.sa=3;tpm.sb=0;tpm.winner=tpm.a;}
-      if(tpm.a===state.selected||tpm.b===state.selected){tpm.played=true;tpm.dq=true;}
-    }
+    /* Losing or forfeiting a semi-final still sends the player to the third-place match. */
     state.rounds.push(tp);state.rounds.push(fin);
     renderStage();
     return;
@@ -5037,7 +5031,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='128';
+  const BUILD='129';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
