@@ -125,10 +125,9 @@
   <h1>Choose a league</h1>
   <p>Select the competition you want to play.</p>
   <div class="pk-modecards pk-league-cards">
-    <button class="pk-mode" id="pkBazelLeague"><span>⭐</span><b>Bazel League</b><small>Bazel League Teams</small></button>
-    <button class="pk-mode" id="pkTwoVTwoLeague" type="button"><span>👥</span><b>2v2 Super League</b><small>Two players a side · FC Chicken Wings vs Cookers FC</small></button>
-    <button class="pk-mode" id="pkApexCup" type="button"><span>🏆</span><b>The Apex Cup Tournament</b><small>12 teams · Group stage → Knockouts → Final</small></button>
-    <button class="pk-mode" id="pkOtherLeague" type="button"><span>🌐</span><b>More</b><small>More modes</small></button>
+    <button class="pk-mode" id="pkFriendlyMatch" type="button"><span>🤝</span><b>Friendly Match</b><small>Classic Match, Futsal, or Penalties · all 13 clubs</small></button>
+    <button class="pk-mode" id="pkSeasons" type="button"><span>📅</span><b>Seasons</b><small>Bazel League season and 2v2 Super League</small></button>
+    <button class="pk-mode" id="pkTournaments" type="button"><span>🏆</span><b>Tournaments</b><small>2s, Bazel, Apex Cup, Champions, and more</small></button>
   </div>
 </section>
 <section id="pkSettings" class="pk-screen" hidden>
@@ -148,8 +147,8 @@
 </section>
 <section id="pkGameTypes" class="pk-screen" hidden><button id="pkGameTypesBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">CHOOSE YOUR GAME</div><h1>Pick a game mode</h1><p>Choose how you want to play ProKick.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkClassicMatch"><span>🏟️</span><b>Classic Match</b><small>Play a full soccer match</small></button><button class="pk-mode" id="pkFutsal"><span>⚡</span><b>Futsal</b><small>Fast indoor soccer</small></button><button class="pk-mode" id="pkPenalties"><span>🥅</span><b>Penalties</b><small>Test your penalty skills</small></button></div></section>
 <section id="pkModes" class="pk-screen" hidden><button id="pkModesBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">CHOOSE YOUR MATCH</div><h1>How do you want to play?</h1><div class="pk-modecards"><button class="pk-mode selected" data-mode="1"><span>🧤</span><b>1 Player</b><small>Play against the computer</small></button><button class="pk-mode" data-mode="2"><span>🎮</span><b>2 Players</b><small>Play with a friend</small></button></div><button id="pkContinue" class="pk-bigbtn">CONTINUE →</button></section>
-<section id="pkOtherOptions" class="pk-screen" hidden><button id="pkOtherBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">MORE</div><h1>Choose your match</h1><p>Friendly matches with any club, or a two-a-side tournament.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkFriendlyMatch" type="button"><span>🤝</span><b>Friendly Match</b><small>Classic Match, Futsal, or Penalties · all 13 clubs</small></button><button class="pk-mode" id="pkTwosTournament" type="button"><span>👥</span><b>2s Tournament</b><small>Elks, FC Chicken Wings and Argens · every tie 2v2 · drawn final goes to penalties</small></button><button class="pk-mode" id="pkChampionsTournament" type="button"><span>👑</span><b>The Champions Tournament</b><small>4 teams · Group → Semi-finals → Final</small></button></div></section>
-<section id="pkBazelOptions" class="pk-screen" hidden><button id="pkBazelBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">BAZEL LEAGUE</div><h1>Choose your competition</h1><p>Bazel League teams: FC Chicken Wings, Dragonwolves FC, Bears FC.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkSeasonMatch" type="button"><span>📅</span><b>Season</b><small>League season — most points wins</small></button><button class="pk-mode" id="pkBazelTournament" type="button"><span>🏆</span><b>Bazel Tournament</b><small>Group stage, then the final</small></button></div></section>
+<section id="pkOtherOptions" class="pk-screen" hidden><button id="pkOtherBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">TOURNAMENTS</div><h1>Choose your tournament</h1><p>Pick a tournament to compete in.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkTwosTournament" type="button"><span>👥</span><b>2s Tournament</b><small>Elks, FC Chicken Wings and Argens · every tie 2v2 · drawn final goes to penalties</small></button><button class="pk-mode" id="pkBazelTournament" type="button"><span>⭐</span><b>Bazel Tournament</b><small>Group stage, then the final</small></button><button class="pk-mode" id="pkApexCup" type="button"><span>🏆</span><b>The Apex Cup Tournament</b><small>12 teams · Group stage → Knockouts → Final</small></button><button class="pk-mode" id="pkChampionsTournament" type="button"><span>👑</span><b>The Champions Tournament</b><small>4 teams · Group → Semi-finals → Final</small></button></div><button id="pkCreatorCupLaunch" class="pk-bigbtn pk-create-tournament" type="button">Create tournament</button></section>
+<section id="pkBazelOptions" class="pk-screen" hidden><button id="pkBazelBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">SEASONS</div><h1>Choose your season</h1><p>Pick the league season you want to play.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkSeasonMatch" type="button"><span>⭐</span><b>Bazel League Season</b><small>League season — most points wins</small></button><button class="pk-mode" id="pkTwoVTwoLeague" type="button"><span>👥</span><b>2v2 Super League</b><small>Two players a side · FC Chicken Wings vs Cookers FC</small></button></div></section>
 <section id="pkSetup" class="pk-screen" hidden><button id="pkBack" class="pk-back pk-corner-back">← Go Back</button><button id="pkSetupStartMatch" class="pk-mode-start">▶ START MATCH</button><div class="pk-eyebrow">MATCH DAY</div><h1>Set up your match</h1><p>Pick your teams, then kick off.</p><div id="pkSetupPanel"></div><button id="pkStart" class="pk-bigbtn">START GAME ⚽</button></section>
 <section id="pkCountdown" class="pk-countdown" hidden><div class="pk-eyebrow">GET READY</div><div id="pkCountNum">3</div><p>Kick-off is coming...</p></section>
 <header class="topbar"><div class="brand"><div class="logo">⚽</div><div><h1>PROKICK</h1><small>THE BEAUTIFUL GAME</small></div></div><div class="status"><span class="dot"></span> 3D MATCH <span style="color:#5e9270">•</span> 4:00 GAME · POSSIBLE ADDED TIME</div></header>
@@ -2703,7 +2702,7 @@ body[data-player-mode="2"].pk-match .field-wrap .gamepad .joystick-wrap{
 </script>
 <style>
 #pkOtherOptions .pk-game-type-cards{display:grid;grid-template-columns:repeat(4,minmax(0,250px));justify-content:center;width:min(1048px,100%);gap:16px}
-#pkBazelOptions .pk-game-type-cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%)}
+#pkBazelOptions .pk-game-type-cards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(720px,100%)}
 #pkOtherOptions .pk-mode,#pkBazelOptions .pk-mode{min-height:190px}
 #pkOtherOptions .pk-mode{width:100%;min-height:0;aspect-ratio:250/223;padding-left:14px;padding-right:14px}
 #pkOtherOptions .pk-mode span,#pkBazelOptions .pk-mode span{font-size:42px}
@@ -2723,10 +2722,12 @@ body[data-player-mode="2"].pk-match .field-wrap .gamepad .joystick-wrap{
 (()=>{
  const home=document.getElementById('pkHome'),league=document.getElementById('pkLeagueSelect'),types=document.getElementById('pkGameTypes'),modes=document.getElementById('pkModes');
  const setup=document.getElementById('pkSetup'),countdown=document.getElementById('pkCountdown');
- function showOnly(screen){[home,league,types,modes,setup,countdown].forEach(s=>{if(s)s.hidden=s!==screen;});}
+ const seasons=document.getElementById('pkBazelOptions'),tournaments=document.getElementById('pkOtherOptions');
+ function showOnly(screen){[home,league,types,modes,setup,countdown,seasons,tournaments].forEach(s=>{if(s)s.hidden=s!==screen;});}
  document.getElementById('pkPlay').addEventListener('click',()=>showOnly(league));
  document.getElementById('pkLeagueBack').addEventListener('click',()=>showOnly(home));
- document.getElementById('pkBazelLeague').addEventListener('click',()=>showOnly(types));
+ document.getElementById('pkSeasons').addEventListener('click',()=>showOnly(seasons));
+ document.getElementById('pkTournaments').addEventListener('click',()=>showOnly(tournaments));
  document.getElementById('pkGameTypesBack').addEventListener('click',()=>showOnly(league));
  document.getElementById('pkClassicMatch').addEventListener('click',()=>{if(window.pkSetGameType)window.pkSetGameType('classic');showOnly(modes);});
  document.getElementById('pkFutsal').addEventListener('click',()=>{if(window.pkSetGameType)window.pkSetGameType('futsal');showOnly(modes);});
@@ -2792,14 +2793,12 @@ body.pk-match .field-wrap .gamepad .action-btn{pointer-events:auto}
        league list, and Friendly Match back to the Other list, instead of the Bazel game modes. */
     let target=previous[current]||'pkHome';
     if(current==='pkModes'&&window.pkTwoVTwo){
-      target='pkLeagueSelect';
+      target='pkBazelOptions';
       if(window.pkExitTwoVTwo)window.pkExitTwoVTwo();
     }else if(current==='pkGameTypes'){
-      if(window.pkFriendly)target='pkOtherOptions';
-      else if(window.pkFromBazel)target='pkBazelOptions';
+      target='pkLeagueSelect';
     }
     if(target==='pkLeagueSelect'){window.pkFromBazel=false;window.pkFriendly=false;}
-    else if(target==='pkOtherOptions')window.pkFriendly=false;
     showScreen(target);
   },true);
 })();
@@ -2974,7 +2973,8 @@ document.querySelectorAll('.crest img[alt="Dragonwolves FC logo"]').forEach(img=
 })();
 </script>
 <style>
-#pkLeagueSelect .pk-league-cards{grid-template-columns:repeat(4,minmax(0,1fr));width:min(1180px,100%)}
+#pkLeagueSelect .pk-league-cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(920px,100%)}
+.pk-create-tournament{margin-top:18px}
 #pkLeagueSelect .pk-mode{min-height:210px}
 #pkLeagueSelect .pk-mode span{font-size:48px}
 #pkLeagueSelect .pk-coming-soon{opacity:.78;cursor:default;position:relative}
@@ -4768,7 +4768,7 @@ window.pkChampionsTournament=window.pkMakeTournament({
 /* ===== 2v2 SUPER LEAGUE ===== */
 (()=>{
   const el=id=>document.getElementById(id);
-  const screens=['pkHome','pkLeagueSelect','pkGameTypes','pkModes','pkSetup','pkCountdown'];
+  const screens=['pkHome','pkLeagueSelect','pkBazelOptions','pkOtherOptions','pkGameTypes','pkModes','pkSetup','pkCountdown'];
   const onlySides=[['chicken','FC Chicken Wings'],['cookers','Cookers FC']];
   const allSides=[['chicken','FC Chicken Wings'],['dragon','Dragonwolves FC'],['bears','Bears FC']];
   const showOnly=id=>screens.forEach(n=>{const s=el(n);if(s)s.hidden=n!==id;});
@@ -4824,7 +4824,7 @@ window.pkChampionsTournament=window.pkMakeTournament({
       if(apply)apply.click();
       return;
     }
-    if(window.pkTwoVTwo&&['pkPlay','pkBazelLeague','pkApexCup','pkClassicMatch','pkFutsal','pkPenalties','pkBack','pkModesBack','pkGameTypesBack','pkExitGame'].includes(button.id))exit();
+    if(window.pkTwoVTwo&&['pkPlay','pkSeasons','pkTournaments','pkApexCup','pkClassicMatch','pkFutsal','pkPenalties','pkBack','pkModesBack','pkGameTypesBack','pkExitGame'].includes(button.id))exit();
   },true);
   document.addEventListener('change',event=>{
     const target=event.target;
@@ -4944,19 +4944,18 @@ window.addEventListener('DOMContentLoaded',()=>{
   function applyTeamList(){setTeamOptions(window.pkFriendly?FRIENDLY:BAZEL);}
   window.pkApplyFriendlyTeams=applyTeamList;
 
-  // Bazel League asks "Season Match or Bazel Tournament" before the game modes.
+  // Seasons and Tournaments open their own selection screens.
   document.addEventListener('click',event=>{
     const b=event.target.closest('button');
-    if(!b||b.id!=='pkBazelLeague')return;
-    window.pkFriendly=false;window.pkFromBazel=true;
-    if(eyebrow)eyebrow.textContent='CHOOSE YOUR GAME';
+    if(!b||b.id!=='pkSeasons')return;
+    window.pkFriendly=false;
     show('pkBazelOptions');
     event.stopPropagation();
   },true);
   document.addEventListener('click',event=>{
     const b=event.target.closest('button');
     if(!b)return;
-    if(b.id==='pkOtherLeague'){window.pkFriendly=true;show('pkOtherOptions');return;}
+    if(b.id==='pkTournaments'){window.pkFriendly=false;show('pkOtherOptions');return;}
     if(b.id==='pkSeasonMatch'){
       window.pkFriendly=false;
       if(window.pkBazelTournament&&window.pkBazelTournament.setSeason){window.pkBazelTournament.setSeason(true);window.pkBazelTournament.open();}
@@ -4999,7 +4998,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='130';
+  const BUILD='131';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
@@ -5191,8 +5190,7 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
  function show(id){document.querySelectorAll('.pk-screen').forEach(x=>x.hidden=x.id!==id);['apexRoot','bzlRoot','twRoot','chRoot'].forEach(k=>{const x=$(k);if(x)x.hidden=true;});document.body.classList.remove('pk-match','pk-setup');}
  function open(){S={...S,step:1,total:4,humans:1,humanIds:[],computerIds:[],fixtures:[],groupsBuilt:false};dash.hidden=true;stage.hidden=false;render();show('pkCreatorCup');}
  $('pkCreatorBack').onclick=()=>show('pkOtherOptions');
- const launch=document.createElement('button');launch.type='button';launch.id='pkCreatorCupLaunch';launch.className='pk-mode';launch.innerHTML='<span>🏆</span><b>ProKick Creator Cup</b><small>Create your own tournament · 1–12 teams · custom teams and rules</small>';
- const otherCards=$('pkOtherOptions')?.querySelector('.pk-game-type-cards');if(otherCards&&!$('pkCreatorCupLaunch'))otherCards.appendChild(launch);launch.addEventListener('click',open);
+ const launch=$('pkCreatorCupLaunch');if(launch)launch.addEventListener('click',open);
  function controls(back,next){return '<div class="pcc-step-actions">'+(back?'<button class="pcc-btn secondary" id="pccBack">← BACK</button>':'<span></span>')+'<button class="pcc-btn" id="pccNext">'+next+' →</button></div>';}
  function render(){
   $('pccStepLabel').textContent='STEP '+S.step+' OF 4';$('pccProgress').style.width=(S.step*25)+'%';dash.hidden=true;stage.hidden=false;
