@@ -2478,15 +2478,16 @@ body[data-player-mode="2"].pk-match .field-wrap .gamepad .joystick-wrap{
 (()=>{const start=document.getElementById('pkSetupStartMatch'),modal=document.getElementById('pkDifficultyModal'),continueBtn=document.getElementById('pkDifficultyContinue'),cancel=document.getElementById('pkDifficultyCancel');if(!start||!modal)return;let difficulty='easy';const options=[...modal.querySelectorAll('.pk-difficulty-option')];options.forEach(btn=>btn.addEventListener('click',()=>{difficulty=btn.dataset.difficulty;options.forEach(item=>item.classList.toggle('selected',item===btn));}));start.addEventListener('click',e=>{if(document.body.dataset.playerMode==='2')return;e.preventDefault();e.stopImmediatePropagation();modal.hidden=false;},{capture:true});cancel.addEventListener('click',()=>{modal.hidden=true});continueBtn.addEventListener('click',()=>{window.pkDifficulty=difficulty;modal.hidden=true;document.getElementById('pkStart').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true;});})();
 </script>
 <style>
-#pkOtherOptions .pk-game-type-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(1280px,100%);gap:16px}
+#pkOtherOptions .pk-game-type-cards{display:grid;grid-template-columns:repeat(4,minmax(0,250px));justify-content:center;width:min(1048px,100%);gap:16px}
 #pkBazelOptions .pk-game-type-cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%)}
 #pkOtherOptions .pk-mode,#pkBazelOptions .pk-mode{min-height:190px}
-#pkOtherOptions .pk-mode{width:auto;padding-left:14px;padding-right:14px}
+#pkOtherOptions .pk-mode{width:100%;min-height:0;aspect-ratio:250/223;padding-left:14px;padding-right:14px}
 #pkOtherOptions .pk-mode span,#pkBazelOptions .pk-mode span{font-size:42px}
 #pkOtherOptions .pk-mode[disabled]{opacity:.72;cursor:default;filter:saturate(.75)}
 #pkOtherOptions .pk-mode[disabled]:hover{transform:none;border-color:#315840}
 #pkOtherOptions .pk-coming-soon small{display:inline-block;margin-top:6px;padding:4px 9px;border:1px solid #fbbf2477;border-radius:999px;background:#fbbf2418;color:#fde68a;font-size:10px;font-weight:1000;letter-spacing:1.2px;text-transform:uppercase}
-@media(max-width:650px){#pkOtherOptions .pk-game-type-cards,#pkBazelOptions .pk-game-type-cards{grid-template-columns:1fr}#pkOtherOptions .pk-mode,#pkBazelOptions .pk-mode{min-height:115px}}
+@media(max-width:900px){#pkOtherOptions .pk-game-type-cards{gap:10px}#pkOtherOptions .pk-mode{padding:16px 8px;gap:6px}#pkOtherOptions .pk-mode span{font-size:30px}#pkOtherOptions .pk-mode b{font-size:14px}#pkOtherOptions .pk-mode small{font-size:10px;line-height:1.35}}
+@media(max-width:650px){#pkOtherOptions .pk-game-type-cards,#pkBazelOptions .pk-game-type-cards{grid-template-columns:1fr}#pkOtherOptions .pk-mode,#pkBazelOptions .pk-mode{min-height:115px}#pkOtherOptions .pk-mode{aspect-ratio:auto;height:auto}}
 </style>
 <style>
 #pkGameTypes .pk-game-type-cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%)}
@@ -4516,7 +4517,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='123';
+  const BUILD='124';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
