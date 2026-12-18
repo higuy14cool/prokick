@@ -5031,7 +5031,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='129';
+  const BUILD='130';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
@@ -5333,7 +5333,7 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     return src.length?1+Math.max(...src.map(x=>depthOf(x,seen))):1;
   };
   const roundNames=(count)=>count===1?'FINAL':count===2?'SEMI-FINALS':count===3?'QUARTER-FINALS':'ROUND '+count;
-  const depths=[...new Set(koFixtures.map(depthOf))].sort((a,b)=>a-b);
+  const depths=[...new Set(koFixtures.map(f=>depthOf(f)))].sort((a,b)=>a-b);
   const teamRow=(t,score,winner,played)=>{
     const name=t?.name||'TO BE DECIDED',color=t?.color||'#587565';
     return '<div class="axp-matchrow '+(winner?'axp-winner':'')+'"><i class="axp-dot" style="color:'+color+';background:'+color+'"></i><span class="axp-mname">'+esc(name)+'</span><span class="axp-mscore '+(!played?'axp-pending':'')+'">'+(played?score:'—')+'</span></div>';
