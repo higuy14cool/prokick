@@ -88,6 +88,16 @@
 .pk-confirm-actions button.pk-danger-btn{background:#3a1618;border-color:#a33;color:#ffc9c9}
 .pk-confirm-actions button.pk-ghost-btn{background:transparent;color:#b7d8c1}
 </style>
+<style id="pkFancyTitleStyles">
+@keyframes pkTitleShine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes pkLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pkLogoShine{0%,12%{transform:translateX(-135%) skewX(-14deg)}55%,100%{transform:translateX(135%) skewX(-14deg)}}
+#pkHome > h1.pk-fancy-title{position:relative;display:inline-block;margin:12px 0 24px;padding:0 .08em;font-family:Impact,"Arial Black","Trebuchet MS",var(--site-font-heading);font-size:clamp(46px,10vw,96px);line-height:.95;letter-spacing:.02em;font-style:italic;font-weight:1000;text-transform:uppercase;background:linear-gradient(115deg,#f7fff9 0%,#d8ffe8 16%,#ffd75a 34%,#fff8cf 49%,#f0b62f 63%,#d9ffe7 82%,#ffffff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:#fff3a8;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px rgba(3,30,17,.92);filter:drop-shadow(0 3px 0 #062014) drop-shadow(0 8px 16px rgba(0,0,0,.62)) drop-shadow(0 0 24px rgba(74,222,128,.38));animation:pkTitleShine 4.5s linear infinite}
+#pkHome > h1.pk-fancy-title::after{content:"";position:absolute;left:7%;right:7%;bottom:-13px;height:5px;border-radius:999px;background:linear-gradient(90deg,transparent,#86efac 18%,#fff3a8 50%,#facc15 72%,transparent);box-shadow:0 0 16px #facc1599,0 0 28px #22c55e66;pointer-events:none}
+#pkHome .pk-ball{position:relative;isolation:isolate;animation:pkLogoFloat 5.5s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(74,222,128,.42)) drop-shadow(0 18px 36px rgba(0,0,0,.45))!important}
+#pkHome .pk-ball::after{content:"";position:absolute;inset:8% 10%;border-radius:24px;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.78) 47%,transparent 60%);mix-blend-mode:screen;transform:translateX(-135%) skewX(-14deg);animation:pkLogoShine 5.2s ease-in-out infinite;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#pkHome > h1.pk-fancy-title,#pkHome .pk-ball,#pkHome .pk-ball::after{animation:none!important}#pkHome .pk-ball::after{display:none}}
+</style>
 </head>
 <body>
 <div id="pkSplash" class="pk-splash" role="status" aria-label="Loading ProKick">
@@ -135,7 +145,7 @@
 
 
 <div class="app" id="app">
-<section id="pkHome" class="pk-screen"><div class="pk-ball"><img class="pk-applogo" src="icons/icon-192.png" alt="ProKick logo" width="116" height="116"></div><div class="pk-eyebrow">THE COMPETITIVE FOOTBALL GAME</div><h1>ProKick</h1><p>Build your team. Own the pitch.</p><button id="pkPlay" class="pk-bigbtn">PLAY <span>▶</span></button><button id="pkResumeTournament" class="pk-resumebtn" type="button" hidden>🏆 RESUME TOURNAMENT</button><button id="pkCancelTournament" class="pk-cancelbtn" type="button" hidden>✕ CANCEL TOURNAMENT</button><div class="pk-copyright">© 2026 POWERPLAY Studios</div></section>
+<section id="pkHome" class="pk-screen"><div class="pk-ball"><img class="pk-applogo" src="icons/icon-192.png" alt="ProKick logo" width="116" height="116"></div><div class="pk-eyebrow">THE COMPETITIVE FOOTBALL GAME</div><h1 class="pk-fancy-title">ProKick</h1><p>Build your team. Own the pitch.</p><button id="pkPlay" class="pk-bigbtn">PLAY <span>▶</span></button><button id="pkResumeTournament" class="pk-resumebtn" type="button" hidden>🏆 RESUME TOURNAMENT</button><button id="pkCancelTournament" class="pk-cancelbtn" type="button" hidden>✕ CANCEL TOURNAMENT</button><div class="pk-copyright">© 2026 POWERPLAY Studios</div></section>
 <section id="pkLeagueSelect" class="pk-screen" hidden>
   <button id="pkLeagueBack" class="pk-back pk-corner-back">← Go Back</button><button id="pkSettingsBtn" class="pk-settings-corner" type="button">⚙️ Settings</button>
   <div class="pk-eyebrow">CHOOSE YOUR COMPETITION</div>
@@ -5192,7 +5202,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='133';
+  const BUILD='134';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
