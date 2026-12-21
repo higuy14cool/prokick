@@ -233,6 +233,14 @@
 <button class="pk-mode pk-set-ctrl" type="button" data-pk-ctrl="big"><span>👆</span><b>Big Buttons</b><small>Bigger joystick and buttons — easier to tap</small></button>
 <button class="pk-mode pk-set-ctrl" type="button" data-pk-ctrl="compact"><span>🔍</span><b>Compact</b><small>Smaller controller — more of the pitch on show</small></button>
 </div>
+<h2 class="pk-set-h">🎙️ Commentator</h2><p class="pk-set-sub">Friendly classic matches only. Choose one voice, or two with a main and a side commentator.</p>
+<div class="pk-modecards pk-set-ctrls pk-set-comms">
+<button class="pk-mode pk-set-comm" type="button" data-pk-comm="male"><span>🎙️</span><b>Male</b><small>One male commentator</small></button>
+<button class="pk-mode pk-set-comm" type="button" data-pk-comm="female"><span>🎙️</span><b>Female</b><small>One female commentator</small></button>
+<button class="pk-mode pk-set-comm" type="button" data-pk-comm="both-m"><span>👥</span><b>Both · Male main</b><small>Male is main, female is side</small></button>
+<button class="pk-mode pk-set-comm" type="button" data-pk-comm="both-f"><span>👥</span><b>Both · Female main</b><small>Female is main, male is side</small></button>
+<button class="pk-mode pk-set-comm" type="button" data-pk-comm="off"><span>🔇</span><b>Off</b><small>No commentator</small></button>
+</div>
 <button id="pkSettingsDone" class="pk-bigbtn" type="button">DONE ✓</button>
 </section>
 <section id="pkGameTypes" class="pk-screen" hidden><button id="pkGameTypesBack" class="pk-back pk-corner-back">← Go Back</button><div class="pk-eyebrow">CHOOSE YOUR GAME</div><h1>Pick a game mode</h1><p>Choose how you want to play ProKick.</p><div class="pk-modecards pk-game-type-cards"><button class="pk-mode" id="pkClassicMatch"><span>🏟️</span><b>Classic Match</b><small>Play a full soccer match</small></button><button class="pk-mode" id="pkFutsal"><span>⚡</span><b>Futsal</b><small>Fast indoor soccer</small></button><button class="pk-mode" id="pkPenalties"><span>🥅</span><b>Penalties</b><small>Test your penalty skills</small></button></div></section>
@@ -2076,7 +2084,7 @@ function pkCelebrationCapture(dt){
   const countdown=document.getElementById('pkCountdown');if(countdown)countdown.hidden=true;
   if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
  }
- {const pkOrigReturnHome=returnHome;window.pkReturnHome=function(){pkPenClearGate();return pkOrigReturnHome.apply(this,arguments);};}
+ {const pkOrigReturnHome=returnHome;window.pkReturnHome=function(){window.pkFriendly=false;pkPenClearGate();return pkOrigReturnHome.apply(this,arguments);};}
  window.pkMatchIsRunning=()=>!!running;
  window.pkPauseMatch=()=>{if(matchEnded||goalSequence||pkSetPiece)return false;running=false;return true;};
  window.pkResumeMatch=()=>{if(matchEnded)return false;running=true;started=true;return true;};
@@ -2449,6 +2457,7 @@ window.pkEngine={
     });
   }
 };
+window.pkMatchState=()=>({running:!!running,started:!!started,matchEnded:!!matchEnded,scoreA:goalsA,scoreB:goalsB,shot:!!ball.isShot,keeper:!!ball.keeperTried,tournament:!!(typeof pkTournamentCtx!=='undefined'&&pkTournamentCtx&&pkTournamentCtx.active)});
 })();
 </script>
 <script>
@@ -5387,7 +5396,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='138';
+  const BUILD='139';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
@@ -5488,6 +5497,10 @@ body[data-player-mode="2"].pk-match #pkController2 .action-btn[hidden]{display:n
 .pk-set-ctrls{gap:12px;margin:6px 0 24px}
 .pk-set-ctrls .pk-mode{min-height:138px;width:min(210px,42vw)}
 .pk-set-ctrls .pk-mode span{font-size:32px}
+.pk-set-comms{gap:12px;margin:6px 0 24px}
+.pk-set-comms .pk-mode{min-height:128px;width:min(190px,42vw)}
+.pk-set-comms .pk-mode span{font-size:28px}
+
 /* Alternate: joystick and buttons swap sides */
 body[data-pk-controller="alternate"] .field-wrap .gamepad{flex-direction:row-reverse}
 body[data-pk-controller="alternate"] #pkController2{flex-direction:row-reverse}
@@ -5510,13 +5523,16 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
 /* ===== Settings: favourite team + controller style (saved on this device) ===== */
 (function(){
  var KEY='pkSettings.v1';
- var S={fav:'chicken',ctrl:'classic'};
- try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object'){if(d.fav)S.fav=d.fav;if(d.ctrl)S.ctrl=d.ctrl;}}catch(e){}
+ var S={fav:'chicken',ctrl:'classic',comm:'both-m'};
+ try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object'){if(d.fav)S.fav=d.fav;if(d.ctrl)S.ctrl=d.ctrl;if(d.comm&&['male','female','both-m','both-f','off'].indexOf(d.comm)>=0)S.comm=d.comm;}}catch(e){}
  var TEAMS=[['chicken','FC Chicken Wings','\uD83D\uDFE0'],['dragon','Dragonwolves FC','\uD83D\uDD35'],['bears','Bears FC','\uD83D\uDC3B'],['arg','Argens','\u26AA'],['apu','Apex United','\uD83D\uDD34'],['irc','Ironclad FC','\uD83D\uDD18'],['vgs','Vanguard Strikers','\uD83D\uDE35'],['cra','Crimson Athletic','\u26AB'],['vlr','Velocity Rovers','\uD83D\uDFE3'],['tns','Titan Sporting','\uD83D\uDFEA'],['rso','Real Sovereign','\uD83D\uDFE2'],['phx','Phantom XI','\uD83D\uDFE4'],['cookers','Cookers FC','\uD83C\uDF73']];
  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
  function applyCtrl(){
    document.body.dataset.pkController=S.ctrl;
    document.querySelectorAll('[data-pk-ctrl]').forEach(function(b){b.classList.toggle('selected',b.dataset.pkCtrl===S.ctrl);});
+ }
+ function applyComm(){
+   document.querySelectorAll('[data-pk-comm]').forEach(function(b){b.classList.toggle('selected',b.dataset.pkComm===S.comm);});
  }
  function markFavGrid(){
    document.querySelectorAll('[data-pk-fav]').forEach(function(b){b.classList.toggle('selected',b.dataset.pkFav===S.fav);var star=b.querySelector('.pk-set-fav');if(star)star.textContent=b.dataset.pkFav===S.fav?'\u2605':'';});
@@ -5536,6 +5552,7 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
  }
  function setFav(v){S.fav=v;save();markFavGrid();applyFavToSelects(true);}
  function setCtrl(v){S.ctrl=v;save();applyCtrl();}
+ function setComm(v){S.comm=v;save();applyComm();if(window.pkCommentatorSync)try{window.pkCommentatorSync();}catch(e){}}
  var grid=document.getElementById('pkFavTeams');
  if(grid){TEAMS.forEach(function(t){
    var b=document.createElement('button');b.type='button';b.className='pk-set-team';b.dataset.pkFav=t[0];
@@ -5544,7 +5561,8 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
    grid.appendChild(b);
  });}
  document.querySelectorAll('[data-pk-ctrl]').forEach(function(b){b.addEventListener('click',function(){setCtrl(b.dataset.pkCtrl);});});
- function openSettings(){var l=document.getElementById('pkLeagueSelect');if(l)l.hidden=true;markFavGrid();applyCtrl();var s=document.getElementById('pkSettings');if(s)s.hidden=false;}
+ document.querySelectorAll('[data-pk-comm]').forEach(function(b){b.addEventListener('click',function(){setComm(b.dataset.pkComm);});});
+ function openSettings(){var l=document.getElementById('pkLeagueSelect');if(l)l.hidden=true;markFavGrid();applyCtrl();applyComm();var s=document.getElementById('pkSettings');if(s)s.hidden=false;}
  function closeSettings(){var s=document.getElementById('pkSettings');if(s)s.hidden=true;var l=document.getElementById('pkLeagueSelect');if(l)l.hidden=false;applyFavToSelects(true);}
  var openBtn=document.getElementById('pkSettingsBtn');if(openBtn)openBtn.addEventListener('click',openSettings);
  var backBtn=document.getElementById('pkSettingsBack');if(backBtn)backBtn.addEventListener('click',closeSettings);
@@ -5553,8 +5571,8 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
  document.querySelectorAll('#teamA,#teamB').forEach(function(sel){
    new MutationObserver(function(){applyFavToSelects(true);}).observe(sel,{childList:true});
  });
- applyCtrl();markFavGrid();applyFavToSelects(true);
- window.pkSettings={get:function(){return {fav:S.fav,ctrl:S.ctrl};},setFav:setFav,setController:setCtrl,applyFavToSelects:applyFavToSelects};
+ applyCtrl();applyComm();markFavGrid();applyFavToSelects(true);
+ window.pkSettings={get:function(){return {fav:S.fav,ctrl:S.ctrl,comm:S.comm};},setFav:setFav,setController:setCtrl,setCommentator:setComm,applyFavToSelects:applyFavToSelects};
 })();
 </script>
 <script>
@@ -5710,5 +5728,292 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 })();
 </script>
 
+<script>
+/* ===== Friendly Classic commentator: male/female, single voice or main + side ===== */
+(function(){
+ const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+ const Utter=window.SpeechSynthesisUtterance;
+ if(!synth||typeof Utter!=='function')return;
+
+ const SPEED=2; // double the old commentator pace
+ const STYLE={
+  loud:{rate:1.06*SPEED,pitch:1.2,vol:1},
+  big:{rate:1.12*SPEED,pitch:1.05,vol:1},
+  calm:{rate:1.16*SPEED,pitch:.9,vol:.9}
+ };
+ const MODES={male:'male',female:'female','both-m':'male','both-f':'female'};
+ const SIDE_ROLE={'both-m':'female','both-f':'male'};
+ const SIDE_CHANCE={kickoff:.4,goal:1,save:.55,shot:.35,idle:.5,full:1,penIntro:.5,penGoal:1,penSave:.65};
+
+ let voices=[];
+ function refreshVoices(){try{voices=synth.getVoices()||[];}catch(e){voices=[];}}
+ const MALE_RE=/\b(male|man)\b|\b(daniel|alex|fred|arthur|ryan|george|thomas|james|david|guy|mark|eric|brian|christopher|andrew|matthew|william|oliver|liam|nathan|reed|rocko|eddy|grandpa|junior|aaron|gordon|albert|rishi|ralph)\b/i;
+ const FEMALE_RE=/\b(female|woman)\b|\b(samantha|victoria|karen|moira|tessa|fiona|zira|susan|hazel|linda|heather|jenny|aria|sonia|libby|nova|emma|ava|allison|joanna|salli|kendra|kimberly|ivy|serena|catherine|clara|martha|kate|stephanie|zoe|sara|nicky)\b/i;
+ function isEnglish(v){return /^en(?:[-_]|$)/i.test(v.lang||'');}
+ function pickVoice(gender){
+  if(!voices.length)refreshVoices();
+  const english=voices.filter(isEnglish);const pool=english.length?english:voices;
+  const pools=[pool.filter(v=>/^en[-_]gb/i.test(v.lang||'')),pool];
+  const re=gender==='male'?MALE_RE:FEMALE_RE;
+  for(const list of pools){const hit=list.find(v=>re.test(v.name||'')||re.test(v.voiceURI||''));if(hit)return hit;}
+  return pool[gender==='male'?0:Math.min(1,pool.length-1)]||null;
+ }
+ refreshVoices();
+ try{synth.addEventListener('voiceschanged',refreshVoices);}catch(e){}
+ try{synth.onvoiceschanged=refreshVoices;}catch(e){}
+
+ function voiced(text){
+  return String(text)
+   .replace(/(\d)\s*[–—-]\s*(\d)/g,'$1 to $2')
+   .replace(/[—–]/g,', ')
+   .replace(/[′’]/g,'')
+   .replace(/\bFC\b/g,'')
+   .replace(/\bvs\b/gi,'versus')
+   .replace(/[⚽🎙️🏆🧤🔴🟡🟢✓✗·]/g,'')
+   .replace(/\s+/g,' ')
+   .trim();
+ }
+
+ // Keep track of every game sound so the crowd can duck under the commentator.
+ const gameAudios=[];
+ try{
+  const NativeAudio=window.Audio;
+  if(NativeAudio){
+   const Wrapped=function(){const el=new NativeAudio(...arguments);gameAudios.push(el);return el;};
+   Wrapped.prototype=NativeAudio.prototype;window.Audio=Wrapped;
+  }
+ }catch(e){}
+ function soundNodes(){
+  const list=gameAudios.slice();
+  try{Array.prototype.forEach.call(document.getElementsByTagName('audio'),a=>{if(list.indexOf(a)<0)list.push(a);});}catch(e){}
+  return list;
+ }
+ function duckCrowd(){soundNodes().forEach(a=>{try{
+  if(!a.__pkDucked){a.__pkDucked=true;a.__pkBase=(typeof a.volume==='number'&&!isNaN(a.volume))?a.volume:1;}
+  a.volume=Math.min(1,Math.max(0,a.__pkBase*.2));
+ }catch(e){}});}
+ function restoreCrowd(){soundNodes().forEach(a=>{try{if(a.__pkDucked){a.volume=a.__pkBase;delete a.__pkBase;delete a.__pkDucked;}}catch(e){}});}
+ let duckTick=null,duckTimer=null,duckSession=0;
+ function endDuck(session){
+  if(session!==undefined&&session!==duckSession)return;
+  if(duckTick){clearInterval(duckTick);duckTick=null;}
+  if(duckTimer){clearTimeout(duckTimer);duckTimer=null;}
+  restoreCrowd();
+ }
+ function duckUnderVoice(ms){
+  duckSession++;duckCrowd();
+  if(!duckTick)duckTick=setInterval(duckCrowd,180);
+  clearTimeout(duckTimer);
+  duckTimer=setTimeout(function(){endDuck();},ms);
+ }
+
+ let activeUtter=null;
+ function currentSetup(){
+  let comm='both-m';
+  try{const s=window.pkSettings&&window.pkSettings.get&&window.pkSettings.get();if(s&&s.comm)comm=s.comm;}catch(e){}
+  if(comm==='off'||!MODES[comm])return {enabled:false};
+  return {enabled:true,comm:comm,mainRole:MODES[comm],sideRole:SIDE_ROLE[comm]||null};
+ }
+ function makeUtter(text,styleName,role,shared,voice){
+  const st=STYLE[styleName]||STYLE.big;
+  const u=new Utter(text);
+  if(voice)u.voice=voice;
+  u.lang=(voice&&voice.lang)||'en-GB';
+  u.rate=st.rate;
+  let rolePitch=role==='female'?1.15:.88;
+  if(shared)rolePitch=role==='female'?1.45:.68;
+  u.pitch=Math.max(.1,Math.min(2,st.pitch*rolePitch));
+  u.volume=st.vol;
+  return u;
+ }
+ function speakPair(mainText,sideText,styleName,setup){
+  const mainVoice=pickVoice(setup.mainRole);
+  const sideVoice=setup.sideRole?pickVoice(setup.sideRole):null;
+  const shared=!!(sideVoice&&mainVoice&&sideVoice===mainVoice);
+  try{
+   try{synth.cancel();}catch(e){}
+   const mainU=makeUtter(mainText,styleName,setup.mainRole,shared,mainVoice);
+   const sideU=sideText?makeUtter(sideText,styleName,setup.sideRole,shared,sideVoice):null;
+   const last=sideU||mainU;
+   activeUtter=last;
+   const st=STYLE[styleName]||STYLE.big;
+   const words=mainText.split(/\s+/).length+(sideText?sideText.split(/\s+/).length:0);
+   duckUnderVoice(Math.min(16000,Math.max(1200,words*420/st.rate+500)));
+   const mySession=duckSession;
+   last.onend=()=>{if(last===activeUtter)endDuck(mySession);};
+   last.onerror=()=>{if(last===activeUtter)endDuck(mySession);};
+   synth.speak(mainU);
+   if(sideU)synth.speak(sideU);
+  }catch(e){}
+ }
+
+ // Bag-per-category: nothing repeats until every line in that pool has been used.
+ const bags={};
+ function fresh(cat,arr){
+  let b=bags[cat];
+  if(!b||!b.length){
+   b=bags[cat]=arr.slice();
+   for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t;}
+  }
+  return typeof b[b.length-1]==='function'?b.pop()():b.pop();
+ }
+ function readNum(id){const e=document.getElementById(id);if(!e)return null;const m=(e.textContent||'').match(/\d+/);return m?+m[0]:null;}
+ function nameOf(side){const e=document.getElementById(side==='A'?'nameA':'nameB');const t=e?(e.textContent||'').trim():'';return t||'the opposition';}
+
+ let gA=0,gB=0,scorerSide='A',shooter='the taker';
+ const scorerName=()=>nameOf(scorerSide);
+ const ARR={
+  kickoff:[
+   ()=>'We are under way! '+nameOf('A')+' against '+nameOf('B')+' — and the crowd is right up for this one.',
+   ()=>'Kick-off! '+nameOf('A')+' get us started against '+nameOf('B')+'.',
+   ()=>'And they are off and running — '+nameOf('A')+' versus '+nameOf('B')+'.'
+  ],
+  goal:[
+   ()=>'GOAL! '+scorerName()+' find the net — it is '+gA+' to '+gB+'!',
+   ()=>'It is in! '+scorerName()+' strike, and the lead is '+gA+' to '+gB+'.',
+   ()=>'What a finish! '+scorerName()+' make it '+gA+' to '+gB+'.',
+   ()=>scorerName()+' put it away! The scoreboard reads '+gA+' to '+gB+'.',
+   ()=>'Bedlam in the stands — '+scorerName()+' score, '+gA+' to '+gB+'.'
+  ],
+  save:[
+   ()=>'Denied! A big hand from the goalkeeper.',
+   ()=>'Kept out — that was heading for the corner.',
+   ()=>'Brilliant stop! The keeper stands tall.',
+   ()=>'Saved! The keeper read that one all the way.',
+   ()=>'Superb goalkeeping — that keeps the scoreline intact.'
+  ],
+  shot:[
+   ()=>'Shot!',()=>'Effort from distance!',()=>'Aimed at goal — the keeper is worried.',()=>'Crack at goal!'
+  ],
+  idle:[
+   ()=>'Neat build-up, but the final ball is missing.',
+   ()=>'Good tempo to this one — the crowd is enjoying it.',
+   ()=>'The manager is barking instructions from the touchline.',
+   ()=>'Solid defending at the moment, not much space in behind.',
+   ()=>'You can hear the away end getting restless.',
+   ()=>'Both sides are still feeling each other out.',
+   ()=>'Patient possession — they are waiting for a gap.'
+  ],
+  full:[
+   ()=>'That is the full-time whistle — '+gA+' to '+gB+'. '+(gA===gB?'Honours even.':(gA>gB?nameOf('A')+' take the win.':nameOf('B')+' take the win.')),
+   ()=>'It is all over here — '+gA+' to '+gB+'. '+(gA===gB?'A share of the points.':'The points are decided.'),
+   ()=>'Full time! '+gA+' to '+gB+', and that is that.'
+  ],
+  penIntro:[
+   ()=>'So it all comes down to penalties. Nerve time.',
+   ()=>'Level after extra time — we go to spot kicks.',
+   ()=>'A shootout it is. Twelve yards, and everything on the line.'
+  ],
+  penGoal:[
+   ()=>'Buried it! '+shooter+' holds their nerve.',
+   ()=>'Cool as you like — '+shooter+' sends the keeper the wrong way.',
+   ()=>'Straight down the middle and it beats the dive!',
+   ()=>'No doubt about that one — '+shooter+' finds the corner.',
+   ()=>'Dispatched! '+shooter+' makes no mistake.'
+  ],
+  penSave:[
+   ()=>'SAVED! The keeper guesses right and keeps it out.',
+   ()=>'Denied! A big hand from the goalkeeper.',
+   ()=>'Oh, that is a huge save — '+shooter+' cannot believe it.',
+   ()=>'Kept out! The keeper stands tall and the pressure is back on.',
+   ()=>'Brilliant stop — that shootout just turned.'
+  ]
+ };
+ const SIDE={
+  kickoff:['Here we go!','This should be a good one.','The atmosphere is electric.'],
+  goal:['What a finish!','They cannot handle that!','The crowd is on its feet!','That was ruthless!'],
+  save:['Huge stop!','That kept them level.','What a save!'],
+  shot:['Watch out!','They are testing the keeper now.','Nearly!'],
+  idle:['Good battle in midfield.','They are pressing high.','Still waiting for the breakthrough.','The tempo is rising.'],
+  full:['What a game!','Take a bow!','That is how you finish a match.'],
+  penIntro:['Hold your breath!','This is tense!'],
+  penGoal:['Yes! Ice cold.','The keeper had no chance.'],
+  penSave:['Massive moment!','The keeper is the hero!']
+ };
+
+ let lastSpoken='',lastAt=0;
+ function sayEvent(cat,styleName){
+  const setup=currentSetup();if(!setup.enabled)return;
+  const arr=ARR[cat];if(!arr||!arr.length)return;
+  const text=voiced(fresh('main:'+cat,arr));if(!text)return;
+  const now=performance.now();
+  if(text===lastSpoken&&now-lastAt<9000)return;
+  if(styleName!=='loud'&&now-lastAt<500)return;
+  lastSpoken=text;lastAt=now;
+  let sideText='';
+  if(setup.sideRole&&SIDE[cat]&&SIDE[cat].length){
+   const always=(cat==='goal'||cat==='full'||cat==='penGoal');
+   const chance=SIDE_CHANCE[cat]===undefined?.45:SIDE_CHANCE[cat];
+   if(always||Math.random()<chance)sideText=voiced(fresh('side:'+cat,SIDE[cat]));
+  }
+  speakPair(text,sideText,styleName,setup);
+ }
+
+ let prevRunning=false,prevStarted=false,prevEnded=false,prevA=0,prevB=0,prevShot=false,prevKeeper=false,idleAt=0,prevCallout='',prevPen=false,activeMatch=false;
+ function friendlyClassicOn(){
+  if(window.pkFriendly!==true)return false;
+  if(document.body.dataset.gameType!=='classic')return false;
+  const ms=window.pkMatchState?window.pkMatchState():{};
+  if(ms.tournament)return false;
+  if(!document.body.classList.contains('pk-match'))return false;
+  return true;
+ }
+ function resetMatchState(){
+  prevRunning=false;prevStarted=false;prevEnded=false;prevA=0;prevB=0;prevShot=false;prevKeeper=false;idleAt=0;prevCallout='';prevPen=false;lastSpoken='';
+ }
+ function tick(){
+  if(!friendlyClassicOn()){
+   if(activeMatch){try{synth.cancel();}catch(e){}endDuck();resetMatchState();activeMatch=false;}
+   return;
+  }
+  activeMatch=true;
+  const sA=readNum('scoreA'),sB=readNum('scoreB');
+  gA=sA===null?0:sA;gB=sB===null?0:sB;
+  const ms=window.pkMatchState?window.pkMatchState():{};
+  const engineRun=!!ms.running,engineEnd=!!ms.matchEnded,startedNow=!!ms.started,shot=!!ms.shot,keeper=!!ms.keeper;
+
+  const pen=document.getElementById('pkPenaltyShootout');
+  const penOpen=!!pen&&!pen.hidden;
+  if(penOpen){
+   if(!prevPen)sayEvent('penIntro','big');
+   const co=document.getElementById('pkPenCallout');
+   const txt=(co&&co.textContent||'').trim();
+   const badge=document.getElementById('pkPenaltyShooterNow');
+   shooter=badge&&badge.textContent?badge.textContent.replace(/^[^·]*·\s*/,'').trim():'the taker';
+   if(txt&&txt!==prevCallout){
+    prevCallout=txt;
+    if(/GOAL/i.test(txt))sayEvent('penGoal','loud');
+    else if(/SAVE|MISS|DENIED/i.test(txt))sayEvent('penSave','loud');
+   }
+   if(!txt)prevCallout='';
+   prevPen=true;prevRunning=false;prevEnded=false;prevA=gA;prevB=gB;prevShot=false;
+   return;
+  }
+  if(prevPen){prevPen=false;prevCallout='';prevA=gA;prevB=gB;}
+
+  if(engineEnd){
+   if(prevRunning&&!prevEnded)sayEvent('full','big');
+   prevRunning=false;prevStarted=startedNow;prevEnded=true;prevShot=false;prevKeeper=false;prevA=gA;prevB=gB;
+   return;
+  }
+  const runNow=engineRun&&startedNow;
+  if(runNow&&!prevStarted){
+   sayEvent('kickoff','big');idleAt=performance.now();prevA=gA;prevB=gB;prevShot=false;
+  }
+  if(runNow&&(gA!==prevA||gB!==prevB)){scorerSide=(gA!==prevA)?'A':'B';sayEvent('goal','loud');}
+  prevA=gA;prevB=gB;
+  if(runNow){
+   if(shot&&!prevShot)sayEvent('shot','big');
+   else if(prevShot&&!shot&&prevKeeper)sayEvent('save','loud');
+   if(!idleAt)idleAt=performance.now();
+   if(performance.now()-idleAt>20000){idleAt=performance.now();sayEvent('idle','calm');}
+  }else{idleAt=0;}
+  prevShot=shot;prevKeeper=keeper;prevRunning=runNow;prevStarted=startedNow;prevEnded=false;
+ }
+ setInterval(()=>{try{tick();}catch(e){}},250);
+ window.pkCommentatorSync=function(){try{synth.cancel();}catch(e){}endDuck();lastSpoken='';};
+ window.pkCommSpeak=sayEvent;
+})();
+</script>
 </body>
 </html>
