@@ -5364,7 +5364,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    than this one. The deployed index.html is the source of truth, so the banner can
    never stick just because the service-worker cache number and BUILD disagree. */
 (function(){
-  const BUILD='139';
+  const BUILD='140';
   let chip=null,busy=false;
   function el(){
     if(chip)return chip;
@@ -5663,11 +5663,12 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
  const Utter=window.SpeechSynthesisUtterance;
  if(!synth||typeof Utter!=='function')return;
 
- const SPEED=2; // double the old commentator pace
+ const SPEED=1.6; // brisk, natural pace; slower than the old frantic double-speed setting
  const STYLE={
-  loud:{rate:1.06*SPEED,pitch:1.2,vol:1},
-  big:{rate:1.12*SPEED,pitch:1.05,vol:1},
-  calm:{rate:1.16*SPEED,pitch:.9,vol:.9}
+  scream:{rate:1.12*SPEED,pitch:1.45,vol:1},   // goals: loud, high and full-throated
+  loud:{rate:0.98*SPEED,pitch:1.12,vol:1},
+  big:{rate:0.94*SPEED,pitch:1.04,vol:1},
+  calm:{rate:0.86*SPEED,pitch:.94,vol:.86}
  };
  const MODES={male:'male',female:'female','both-m':'male','both-f':'female'};
  const SIDE_ROLE={'both-m':'female','both-f':'male'};
@@ -5747,10 +5748,11 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
   const u=new Utter(text);
   if(voice)u.voice=voice;
   u.lang=(voice&&voice.lang)||'en-GB';
-  u.rate=st.rate;
+  // Tiny live-performance variations keep repeated lines from sounding robotic.
+  u.rate=Math.max(.7,st.rate*(1+(Math.random()-.5)*.035));
   let rolePitch=role==='female'?1.15:.88;
   if(shared)rolePitch=role==='female'?1.45:.68;
-  u.pitch=Math.max(.1,Math.min(2,st.pitch*rolePitch));
+  u.pitch=Math.max(.1,Math.min(2,st.pitch*rolePitch+(Math.random()-.5)*.09));
   u.volume=st.vol;
   return u;
  }
@@ -5797,11 +5799,11 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
    ()=>'And they are off and running — '+nameOf('A')+' versus '+nameOf('B')+'.'
   ],
   goal:[
-   ()=>'GOAL! '+scorerName()+' find the net — it is '+gA+' to '+gB+'!',
-   ()=>'It is in! '+scorerName()+' strike, and the lead is '+gA+' to '+gB+'.',
-   ()=>'What a finish! '+scorerName()+' make it '+gA+' to '+gB+'.',
-   ()=>scorerName()+' put it away! The scoreboard reads '+gA+' to '+gB+'.',
-   ()=>'Bedlam in the stands — '+scorerName()+' score, '+gA+' to '+gB+'.'
+   ()=>'GOAL!! GOAL!! '+scorerName()+' have done it!! It is '+gA+' to '+gB+'!!',
+   ()=>'IT IS IN!! '+scorerName()+' score!! The score is '+gA+' to '+gB+'!!',
+   ()=>'WHAT A FINISH!! '+scorerName()+' make it '+gA+' to '+gB+'!!',
+   ()=>'THE STADIUM ERUPTS!! '+scorerName()+' have scored!! '+gA+' to '+gB+'!!',
+   ()=>'YES!! YES!! '+scorerName()+' find the net!! '+gA+' to '+gB+'!!'
   ],
   save:[
    ()=>'Denied! A big hand from the goalkeeper.',
@@ -5833,11 +5835,11 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
    ()=>'A shootout it is. Twelve yards, and everything on the line.'
   ],
   penGoal:[
-   ()=>'Buried it! '+shooter+' holds their nerve.',
-   ()=>'Cool as you like — '+shooter+' sends the keeper the wrong way.',
-   ()=>'Straight down the middle and it beats the dive!',
-   ()=>'No doubt about that one — '+shooter+' finds the corner.',
-   ()=>'Dispatched! '+shooter+' makes no mistake.'
+   ()=>'GOAL!! '+shooter+' buries it!!',
+   ()=>'IT IS IN!! '+shooter+' sends the keeper the wrong way!!',
+   ()=>'WHAT A PENALTY!! Straight down the middle and it beats the dive!!',
+   ()=>'YES!! '+shooter+' finds the corner!!',
+   ()=>'BURIED!! '+shooter+' makes no mistake!!'
   ],
   penSave:[
    ()=>'SAVED! The keeper guesses right and keeps it out.',
@@ -5849,13 +5851,13 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
  };
  const SIDE={
   kickoff:['Here we go!','This should be a good one.','The atmosphere is electric.'],
-  goal:['What a finish!','They cannot handle that!','The crowd is on its feet!','That was ruthless!'],
+  goal:['YES!!','WHAT A FINISH!!','THEY CANNOT HANDLE THAT!!','GET IN!!','The crowd is on its feet!!'],
   save:['Huge stop!','That kept them level.','What a save!'],
   shot:['Watch out!','They are testing the keeper now.','Nearly!'],
   idle:['Good battle in midfield.','They are pressing high.','Still waiting for the breakthrough.','The tempo is rising.'],
   full:['What a game!','Take a bow!','That is how you finish a match.'],
   penIntro:['Hold your breath!','This is tense!'],
-  penGoal:['Yes! Ice cold.','The keeper had no chance.'],
+  penGoal:['YES!! Ice cold!!','The keeper had no chance!!'],
   penSave:['Massive moment!','The keeper is the hero!']
  };
 
@@ -5866,7 +5868,8 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
   const text=voiced(fresh('main:'+cat,arr));if(!text)return;
   const now=performance.now();
   if(text===lastSpoken&&now-lastAt<9000)return;
-  if(styleName!=='loud'&&now-lastAt<500)return;
+  const urgent=styleName==='loud'||styleName==='scream';
+  if(!urgent&&now-lastAt<500)return;
   lastSpoken=text;lastAt=now;
   let sideText='';
   if(setup.sideRole&&SIDE[cat]&&SIDE[cat].length){
@@ -5910,7 +5913,7 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
    shooter=badge&&badge.textContent?badge.textContent.replace(/^[^·]*·\s*/,'').trim():'the taker';
    if(txt&&txt!==prevCallout){
     prevCallout=txt;
-    if(/GOAL/i.test(txt))sayEvent('penGoal','loud');
+    if(/GOAL/i.test(txt))sayEvent('penGoal','scream');
     else if(/SAVE|MISS|DENIED/i.test(txt))sayEvent('penSave','loud');
    }
    if(!txt)prevCallout='';
@@ -5928,7 +5931,7 @@ body[data-pk-controller="compact"] #pkController2 .p2-actions{grid-template-colu
   if(runNow&&!prevStarted){
    sayEvent('kickoff','big');idleAt=performance.now();prevA=gA;prevB=gB;prevShot=false;
   }
-  if(runNow&&(gA!==prevA||gB!==prevB)){scorerSide=(gA!==prevA)?'A':'B';sayEvent('goal','loud');}
+  if(runNow&&(gA!==prevA||gB!==prevB)){scorerSide=(gA!==prevA)?'A':'B';sayEvent('goal','scream');}
   prevA=gA;prevB=gB;
   if(runNow){
    if(shot&&!prevShot)sayEvent('shot','big');
